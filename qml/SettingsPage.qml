@@ -24,9 +24,22 @@ Item {
         fadeAnim.duration = nav ? Theme.durNormal : Theme.durFast
         shift.y = slideAnim.from
         flick.opacity = 0
-        entrance.start()
+        if (nav)
+            entranceDelay.start()
+        else
+            entrance.start()
     }
     StackView.onActivating: playEntrance()
+    StackView.onDeactivating: {
+        entranceDelay.stop()
+        entrance.stop()
+    }
+
+    Timer {
+        id: entranceDelay
+        interval: Theme.durFast
+        onTriggered: entrance.start()
+    }
 
     ParallelAnimation {
         id: entrance

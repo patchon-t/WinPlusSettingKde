@@ -26,7 +26,7 @@ RowLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     enabled: !crumb.last
-                    onClicked: Router.back()
+                    onClicked: Router.navigateToCrumb(crumb.index)
                 }
             }
             Glyph {
