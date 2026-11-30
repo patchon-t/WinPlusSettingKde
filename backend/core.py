@@ -41,15 +41,28 @@ class CoreMixin:
         p = QProcess(self)
         state = {"done": False}
 
-        def finished(code, _status):
+        def complete(ok: bool, out: str = ""):
+            """Finish once, including QProcess failures that have no finished signal."""
+            if state["done"]:
+                return
             state["done"] = True
             try:
-                out = bytes(p.readAllStandardOutput()).decode(errors="replace")
                 p.deleteLater()
             except RuntimeError:   # QProcess already destroyed (app is closing)
                 return
             if callback:
-                callback(code == 0, out)
+                callback(ok, out)
+
+        def finished(code, _status):
+            try:
+                out = bytes(p.readAllStandardOutput()).decode(errors="replace")
+            except RuntimeError:   # QProcess already destroyed (app is closing)
+                return
+            complete(code == 0, out)
+
+        def failed(_error):
+            # FailedToStart does not emit `finished`, so settle the callback here.
+            complete(False)
 
         def kill():
             if not state["done"]:
@@ -59,6 +72,7 @@ class CoreMixin:
                     pass
 
         p.finished.connect(finished)
+        p.errorOccurred.connect(failed)
         p.start(args[0], [str(a) for a in args[1:]])
         QTimer.singleShot(timeout_ms, kill)
 

@@ -18,12 +18,19 @@ ApplicationWindow {
     color: "transparent"
 
     property int navIndex: 0
+    property int queuedNav: -1
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int cornerRadius: maximized ? 0 : 8
 
     // Nav section switch = Win11 "entrance" (replace the whole stack).
     // Opening a sub page = "drill in" (push); Back = reverse drill (pop).
     function goTo(i) {
+        if (i < 0 || i >= Data.nav.length)
+            return
+        if (stack.busy) {
+            queuedNav = i
+            return
+        }
         if (i === navIndex && stack.depth === 1)
             return
         navIndex = i
@@ -32,7 +39,9 @@ ApplicationWindow {
         if (stack.depth === 0)
             stack.push(Qt.resolvedUrl(n.page), n.props || {}, StackView.Immediate)
         else
-            stack.replace(null, Qt.resolvedUrl(n.page), n.props || {})
+            // Replace from the root so a section switch also discards any
+            // subpages from the previous section.
+            stack.replace(stack.get(0, StackView.DontLoad), Qt.resolvedUrl(n.page), n.props || {})
     }
 
     Component.onCompleted: goTo(0)
@@ -42,6 +51,44 @@ ApplicationWindow {
         function onOpen(page, props) { Router.motion = "push"; stack.push(Qt.resolvedUrl(page), props || {}) }
         function onBack() { if (stack.depth > 1) { Router.motion = "pop"; stack.pop() } }
         function onOpenNav(index) { win.goTo(index) }
+        function onNavigateToCrumb(index) { win.navigateToCrumb(index) }
+    }
+
+    function navigateToCrumb(index) {
+        const current = stack.currentItem
+        const crumbs = current && current.crumbs ? current.crumbs : []
+        if (index < 0 || index >= crumbs.length)
+            return
+
+        // Breadcrumb zero names the owning top-level section.
+        if (index === 0) {
+            goTo(Data.navIndexOf(crumbs[0]))
+            return
+        }
+
+        // Prefer an already-open page whose breadcrumb trail matches the
+        // selected ancestor. This avoids guessing from titles alone.
+        for (let i = stack.depth - 2; i >= 0; --i) {
+            const candidate = stack.get(i, StackView.DontLoad)
+            const trail = candidate && candidate.crumbs ? candidate.crumbs : []
+            if (trail.length !== index + 1)
+                continue
+            let matches = true
+            for (let j = 0; j <= index; ++j) {
+                if (trail[j] !== crumbs[j]) {
+                    matches = false
+                    break
+                }
+            }
+            if (matches) {
+                stack.pop(candidate)
+                return
+            }
+        }
+
+        // That parent page is not in this navigation path; return to its
+        // section landing page rather than popping to an unrelated page.
+        goTo(Data.navIndexOf(crumbs[0]))
     }
 
     Shortcut { sequences: [StandardKey.Back, "Alt+Left"]; onActivated: Router.back() }
@@ -94,14 +141,26 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                // Win11 (measured from a screen recording): the header switches instantly;
-                // only the content moves. The new page animates its own content (see
-                // SettingsPage.playEntrance); here the old page just leaves.
-                // ---- nav section switch: old content drops out almost at once
-                replaceEnter: Transition {}
+                // Section switches clear the outgoing page before the new
+                // content enters. SettingsPage delays its entrance by this duration.
+                // Keep StackView busy until the delayed page entrance has
+                // finished so rapid section clicks are queued, not layered.
+                replaceEnter: Transition {
+                    PauseAnimation { duration: Theme.durFast + Theme.durPage }
+                }
                 replaceExit: Transition {
                     PropertyAction { property: "headerVisible"; value: false }   // title switches instantly
-                    NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFaster }
+                    NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast
+                        easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.accelerate }
+                    NumberAnimation { property: "y"; from: 0; to: -Theme.entranceOffset / 3; duration: Theme.durFast
+                        easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.accelerate }
+                }
+                onBusyChanged: {
+                    if (!busy && win.queuedNav >= 0) {
+                        const target = win.queuedNav
+                        win.queuedNav = -1
+                        win.goTo(target)
+                    }
                 }
                 // ---- open sub page: old content slides a little left and fades
                 pushEnter: Transition {}
