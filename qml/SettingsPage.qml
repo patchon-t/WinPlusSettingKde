@@ -10,44 +10,14 @@ Item {
     property int maxContentWidth: 1000
     property int sidePadding: 28
     default property alias content: col.data
-    property bool headerVisible: true   // Main.qml hides it at once when this page leaves
+    property bool headerVisible: true   // PageHost hides it at once when this page leaves
 
-    // Win11 entrance, content only (the breadcrumb header never moves):
-    //   nav  = slide up from Theme.entranceOffset + fade, decelerate, durPage
-    //   push/pop = new content fades in place, durFast
-    function playEntrance() {
-        entrance.stop()
+    // Called by PageHost when this page is shown
+    function playEntrance(motion, delay) {
         headerVisible = true
-        var nav = Router.motion === "nav"
-        slideAnim.from = nav ? Theme.entranceOffset : 0
-        slideAnim.duration = nav ? Theme.durPage : Theme.durFast
-        fadeAnim.duration = nav ? Theme.durNormal : Theme.durFast
-        shift.y = slideAnim.from
-        flick.opacity = 0
-        if (nav)
-            entranceDelay.start()
-        else
-            entrance.start()
+        entrance.play(motion, delay)
     }
-    StackView.onActivating: playEntrance()
-    StackView.onDeactivating: {
-        entranceDelay.stop()
-        entrance.stop()
-    }
-
-    Timer {
-        id: entranceDelay
-        interval: Theme.durFast
-        onTriggered: entrance.start()
-    }
-
-    ParallelAnimation {
-        id: entrance
-        NumberAnimation { id: slideAnim; target: shift; property: "y"; to: 0
-            easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate }
-        NumberAnimation { id: fadeAnim; target: flick; property: "opacity"; from: 0; to: 1
-            easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate }
-    }
+    PageEntrance { id: entrance; content: flick; shift: shift }
 
     PageHeader {
         id: pageHeader
