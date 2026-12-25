@@ -84,10 +84,11 @@ SettingsPage {
             }
         }
         ExpanderRow {
-            title: "Scroll inactive windows when hovering over them"
-            FluentToggle {
-                checked: Backend.mouseScrollInactiveWindows
-                onToggled: (c) => Backend.setMouseScrollInactiveWindows(c)
+            title: "When I scroll over an inactive window"
+            CfgControl {
+                row: ({ type: "combo", file: "kwinrc", group: "MouseBindings", key: "CommandWindowWheel", def: "Scroll", after: "kwin",
+                        labels: ["Scroll it", "Activate and scroll it", "Activate, bring to front and scroll it"],
+                        values: ["Scroll", "Activate and scroll", "Activate, raise and scroll"] })
             }
         }
         ExpanderRow {

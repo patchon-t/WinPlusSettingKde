@@ -62,4 +62,18 @@ SettingsPage {
         clickable: true
         onClicked: Router.open(page.base + "AccWalletPage.qml", {})
     }
+    SettingsCard {
+        icon: "fl:person_key_20_regular"
+        title: "Login screen"
+        description: "Automatic sign-in, theme"
+        clickable: true
+        onClicked: Router.open("pages/accounts/LoginScreenPage.qml", {})
+    }
+    SettingsCard {
+        icon: "fl:sign_out_20_regular"
+        title: "Sign out & restore"
+        description: "Confirmation, apps that aren't restored"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "session" })
+    }
 }

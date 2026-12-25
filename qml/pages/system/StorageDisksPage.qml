@@ -7,7 +7,7 @@ SettingsPage {
     id: page
     crumbs: ["System", "Storage", "Disks & volumes"]
 
-    Component.onCompleted: Backend.sysRefreshDisks()
+    Component.onCompleted: { Backend.sysRefreshDisks(); Backend.refreshPlmDisks() }
 
     FText {
         visible: Backend.sysDisks.length === 0
@@ -25,6 +25,14 @@ SettingsPage {
             title: modelData.model.length ? modelData.model : "/dev/" + modelData.name
             description: "/dev/" + modelData.name + "  ·  " + modelData.size
             expanded: true
+            readonly property var health: Backend.plmDiskHealth[modelData.name] || null
+            headerControls: [
+                FText {
+                    visible: dk.health !== null
+                    text: dk.health ? (dk.health.bad ? "Back up your files: this drive may fail" : "Healthy") + (dk.health.celsius > 0 ? "  ·  " + dk.health.celsius + " °C" : "") : ""
+                    color: dk.health && dk.health.bad ? (Theme.dark ? "#ff99a4" : "#c42b1c") : Theme.textSecondary
+                }
+            ]
             Repeater {
                 model: dk.modelData.volumes
                 delegate: ExpanderRow {

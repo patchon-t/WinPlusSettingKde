@@ -101,4 +101,75 @@ SettingsPage {
             }
         }
     }
+    CfgRows {
+        defaults: ({ file: "kwinrc", group: "Windows", after: "kwin" })
+        rows: [
+            { type: "toggle", icon: "fl:arrow_repeat_all_20_regular", title: "Go back to the first desktop after the last one", key: "RollOverDesktops", def: "false" },
+            { type: "toggle", icon: "fl:desktop_20_regular", title: "Switch desktops separately on each display", key: "PerOutputVirtualDesktops", def: "false" },
+            { icon: "fl:comment_20_regular", title: "Message when I switch desktops", rows: [
+                { type: "toggle", title: "Show the message", group: "Plugins", key: "desktopchangeosdEnabled", def: "false" },
+                { type: "slider", title: "Hide it after", group: "Script-desktopchangeosd", key: "PopupHideDelay", def: "1000", min: 100, max: 5000, step: 100, unit: " ms" },
+                { type: "toggle", title: "Show where the desktop is in the layout", group: "Script-desktopchangeosd", key: "TextOnly", def: "false", invert: true }
+            ] }
+        ]
+    }
+    SettingsCard {
+        icon: "fl:squares_nested_20_regular"
+        title: "Activities"
+        description: "Separate sets of windows, wallpapers and recent files"
+        clickable: true
+        onClicked: Router.open("pages/system/ActivitiesPage.qml", {})
+    }
+
+    // ---------------------------------------------------------- windows
+    SectionHeader { text: "Windows" }
+    SettingsCard {
+        icon: "fl:window_settings_20_regular"
+        title: "Window behavior"
+        description: "Focus, placement, snapping distance, picture in picture"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "windowBehavior" })
+    }
+    SettingsCard {
+        icon: "fl:cursor_click_20_regular"
+        title: "Title bar & window actions"
+        description: "What clicks and the scroll wheel do on windows"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "windowActions" })
+    }
+    SettingsCard {
+        icon: "fl:window_multiple_20_regular"
+        title: "Task switcher"
+        description: "Look and contents of Alt + Tab"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "tabbox" })
+    }
+    SettingsCard {
+        icon: "fl:window_multiple_20_regular"
+        title: "Alternative task switcher"
+        description: "A second switcher with its own shortcuts"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "tabboxAlt" })
+    }
+    SettingsCard {
+        icon: "fl:border_outside_20_regular"
+        title: "Screen edges"
+        description: "Actions for corners, edges and touch swipes"
+        clickable: true
+        onClicked: Router.open("pages/system/ScreenEdgesPage.qml", {})
+    }
+    SettingsCard {
+        icon: "fl:window_wrench_20_regular"
+        title: "Window rules"
+        description: "Set the size, position and behavior of certain windows"
+        clickable: true
+        onClicked: Router.open("pages/system/WindowRulesPage.qml", {})
+    }
+    SettingsCard {
+        icon: "fl:script_20_regular"
+        title: "Window scripts"
+        description: "Add-ons that change how windows behave"
+        clickable: true
+        onClicked: Router.open("pages/system/KwinScriptsPage.qml", {})
+    }
 }

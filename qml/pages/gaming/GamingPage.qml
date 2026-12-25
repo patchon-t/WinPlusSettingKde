@@ -45,10 +45,11 @@ SettingsPage {
         }
     }
     SettingsCard {
-        enabled: false
         icon: "fl:games_20_regular"
         title: "Game controllers"
-        description: "Not available yet"
+        description: "Test the sticks, triggers and buttons"
+        clickable: true
+        onClicked: Router.open("pages/gaming/ControllersPage.qml", {})
     }
     SettingsCard {
         icon: "fl:desktop_20_regular"

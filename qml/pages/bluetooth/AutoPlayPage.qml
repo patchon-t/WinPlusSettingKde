@@ -19,4 +19,11 @@ SettingsPage {
             onToggled: (c) => Backend.setAutoplay(c)
         }
     }
+    SettingsCard {
+        icon: "fl:play_circle_20_regular"
+        title: "Device actions"
+        description: "What Plasma offers when a device is connected"
+        clickable: true
+        onClicked: Router.open("pages/bluetooth/DeviceActionsPage.qml", {})
+    }
 }

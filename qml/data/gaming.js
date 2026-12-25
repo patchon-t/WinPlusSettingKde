@@ -9,7 +9,8 @@ var P = "pages/gaming/"
 var entry = H.custom("Gaming", "fl:xbox_controller_20_filled@737373", P + "GamingPage.qml", [
     { icon: "fl:xbox_controller_20_regular", title: "Game Bar", desc: "Controller and keyboard shortcuts", page: P + "GameBarPage.qml" },
     { icon: "fl:video_clip_20_regular", title: "Captures", desc: "Save locations, recording preferences", page: P + "CapturesPage.qml" },
-    { icon: "fl:top_speed_20_regular", title: "Game Mode", desc: "Optimize your PC for play", page: P + "GameModePage.qml" }
+    { icon: "fl:top_speed_20_regular", title: "Game Mode", desc: "Optimize your PC for play", page: P + "GameModePage.qml" },
+    { icon: "fl:games_20_regular", title: "Game controllers", desc: "Test the sticks, triggers and buttons", page: P + "ControllersPage.qml" }
 ])
 
 var settings = [

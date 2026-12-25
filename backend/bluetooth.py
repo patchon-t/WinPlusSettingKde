@@ -14,7 +14,7 @@ from urllib.parse import unquote
 
 from PySide6.QtCore import QProcess, QTimer, Signal, Slot
 
-from .util import has, kread, kwin_reconfigure, kwrite, prop, spawn
+from .util import has, kread, kwrite, prop, spawn
 
 # ---------------------------------------------------------------- constants
 _BT_KWIN = "org.kde.KWin"
@@ -107,7 +107,8 @@ class BluetoothMixin:
         self._bt_scan_timer.timeout.connect(self._bt_scan_tick)
         # input devices
         self._bt_mouse, self._bt_touchpad, self._bt_pen = [], [], []
-        self._bt_dbl_click, self._bt_wheel_inactive = 400, False
+        self._bt_touch = []
+        self._bt_dbl_click = 400
         self._bt_input_loading = False
         # printers
         self._bt_printers, self._bt_default_printer = [], ""
@@ -136,9 +137,9 @@ class BluetoothMixin:
     mouseDevices = prop("bt_mouse", "QVariantList", inputDevicesChanged)
     touchpadDevices = prop("bt_touchpad", "QVariantList", inputDevicesChanged)
     penDevices = prop("bt_pen", "QVariantList", inputDevicesChanged)
+    touchDevices = prop("bt_touch", "QVariantList", inputDevicesChanged)
     inputDevicesLoading = prop("bt_input_loading", bool, inputDevicesChanged)
     mouseDoubleClickInterval = prop("bt_dbl_click", int, inputSettingsChanged)
-    mouseScrollInactiveWindows = prop("bt_wheel_inactive", bool, inputSettingsChanged)
     printers = prop("bt_printers", "QVariantList", printersChanged)
     defaultPrinter = prop("bt_default_printer", str, printersChanged)
     printersLoaded = prop("bt_printers_ready", bool, printersChanged)
@@ -446,17 +447,19 @@ class BluetoothMixin:
                      "org.kde.KWin.InputDeviceManager", "devicesSysNames"], got_names, 5000)
 
     def _bt_set_input(self, devices: list):
-        mouse, pad, pen = [], [], []
+        mouse, pad, pen, touch = [], [], [], []
         for d in devices:
             if d.get("isVirtual"):
                 continue
             if d.get("touchpad"):
                 pad.append(d)
+            elif d.get("touch"):
+                touch.append(d)
             elif d.get("tabletTool"):
                 pen.append(d)
             elif d.get("pointer") and not d.get("tabletPad"):
                 mouse.append(d)
-        self._bt_mouse, self._bt_touchpad, self._bt_pen = mouse, pad, pen
+        self._bt_mouse, self._bt_touchpad, self._bt_pen, self._bt_touch = mouse, pad, pen, touch
         self._bt_input_loading = False
         self.inputDevicesChanged.emit()
 
@@ -465,16 +468,16 @@ class BluetoothMixin:
             self._bt_dbl_click = int(kread("kdeglobals", "KDE", "DoubleClickInterval", "400"))
         except ValueError:
             self._bt_dbl_click = 400
-        self._bt_wheel_inactive = kread("kwinrc", "MouseBindings", "CommandWindowWheel", "Scroll") != "Scroll"
         self.inputSettingsChanged.emit()
 
     def _bt_input_list(self, kind: str) -> list:
-        return {"mouse": self._bt_mouse, "touchpad": self._bt_touchpad, "pen": self._bt_pen}.get(kind, [])
+        return {"mouse": self._bt_mouse, "touchpad": self._bt_touchpad, "pen": self._bt_pen,
+                "touch": self._bt_touch}.get(kind, [])
 
     @Slot(str, str, "QVariant")
     def setInputProperty(self, kind: str, name: str, value):
         """Set one org.kde.KWin.InputDevice property on every device of `kind`
-        (mouse | touchpad | pen) that has it. KWin saves it to kcminputrc itself."""
+        (mouse | touchpad | pen | touch) that has it. KWin saves it to kcminputrc itself."""
         typ = _BT_PROP_TYPES.get(name)
         if typ is None:
             return
@@ -514,13 +517,6 @@ class BluetoothMixin:
         self._bt_dbl_click = int(ms)
         self.inputSettingsChanged.emit()
         kwrite("kdeglobals", "KDE", "DoubleClickInterval", str(int(ms)))
-
-    @Slot(bool)
-    def setMouseScrollInactiveWindows(self, on: bool):
-        self._bt_wheel_inactive = on
-        self.inputSettingsChanged.emit()
-        kwrite("kwinrc", "MouseBindings", "CommandWindowWheel", "ActivateScroll" if on else "Scroll")
-        kwin_reconfigure()
 
     # ================================================================ printers (CUPS)
     @Slot()

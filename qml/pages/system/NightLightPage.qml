@@ -100,4 +100,13 @@ SettingsPage {
             }
         }
     }
+
+    SectionHeader { text: "More options" }
+    CfgRows {
+        defaults: ({ file: "kwinrc", group: "NightColor" })
+        rows: [
+            { type: "slider", icon: "fl:weather_sunny_20_regular", title: "Daytime color temperature", key: "DayTemperature", def: "6500", min: 1000, max: 6500, step: 100, unit: " K" },
+            { type: "slider", icon: "fl:timer_20_regular", title: "Time to change between day and night", file: "knighttimerc", group: "Times", key: "TransitionDuration", def: "1800", min: 1, max: 120, step: 1, unit: " min", factor: 60 }
+        ]
+    }
 }

@@ -26,7 +26,9 @@ var entry = H.custom("Bluetooth & devices", "fl:bluetooth_20_filled@0078d4", P +
     { icon: "fl:cursor_20_regular", title: "Mouse", desc: "Buttons, mouse pointer speed, scrolling", page: P + "MousePage.qml" },
     { icon: "fl:tap_single_20_regular", title: "Touchpad", desc: "Taps, gestures, scrolling, zooming", page: P + "TouchpadPage.qml" },
     { icon: "fl:pen_20_regular", title: "Pen & Windows Ink", desc: "Right or left-handed, pressure, display mapping", page: P + "PenPage.qml" },
-    { icon: "fl:play_circle_20_regular", title: "AutoPlay", desc: "Defaults for removable drives and memory cards", page: P + "AutoPlayPage.qml" },
+    { icon: "fl:tap_double_20_regular", title: "Touchscreen", desc: "Turn it on or off, choose its display", page: P + "TouchscreenPage.qml" },
+    { icon: "fl:play_circle_20_regular", title: "AutoPlay", desc: "Defaults for removable drives and memory cards", page: P + "AutoPlayPage.qml",
+      items: [{ icon: "fl:play_circle_20_regular", title: "Device actions", desc: "What Plasma offers when a device is connected", page: P + "DeviceActionsPage.qml" }] },
     { icon: "fl:usb_plug_20_regular", title: "USB", desc: "USB4 hubs and devices", page: P + "UsbPage.qml" }
 ])
 

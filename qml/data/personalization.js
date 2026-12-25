@@ -1,5 +1,6 @@
 .pragma library
 .import "helpers.js" as H
+.import "plasma_specs.js" as S
 
 // Personalization section. Owned by the Personalization agent.
 var P = "pages/personalization/"
@@ -13,19 +14,24 @@ var entry = H.custom("Personalization", "fl:paint_brush_20_color", P + "Personal
         { icon: "fl:icons_20_regular", title: "Icons", desc: "Icon theme", page: P + "IconsPage.qml" },
         { icon: "fl:cursor_20_regular", title: "Cursors", desc: "Pointer theme and size", page: P + "CursorsPage.qml" },
         { icon: "fl:sparkle_20_regular", title: "Splash screen", desc: "Screen shown while Plasma starts", page: P + "SplashPage.qml" },
-        { icon: "fl:app_generic_20_regular", title: "Application style", desc: "Look of buttons and controls in apps", page: P + "AppStylePage.qml" }
+        { icon: "fl:app_generic_20_regular", title: "Application style", desc: "Look of buttons and controls in apps", page: P + "AppStylePage.qml" },
+        S.entry("themeSchedule", "fl:weather_moon_20_regular", "Themes used by automatic switching")
     ] },
     { icon: "fl:lightbulb_20_regular", title: "Dynamic Lighting", desc: "Connected devices, effects, app settings", page: P + "DynamicLightingPage.qml" },
     { icon: "fl:lock_closed_20_regular", title: "Lock screen", desc: "Lock screen images, apps, animations", page: P + "LockScreenPage.qml" },
     { icon: "fl:keyboard_20_regular", title: "Text input", desc: "Input language switcher", page: P + "TextInputPage.qml" },
     { icon: "fl:apps_20_regular", title: "Start", desc: "Recent apps and items, folders", page: P + "StartPage.qml" },
     { icon: "fl:panel_bottom_20_regular", title: "Taskbar", desc: "Taskbar behaviors, system pins", page: P + "TaskbarPage.qml" },
+    { icon: "fl:sparkle_20_regular", title: "Desktop effects", desc: "Animations and effects for windows and desktops", page: P + "EffectsPage.qml" },
+    S.entry("launchFeedback", "fl:cursor_20_regular", "What you see while an app is starting"),
+    S.entry("appDetails", "fl:button_20_regular", "Icons in buttons and menus, toolbar labels, title bar tooltips"),
     { icon: "fl:text_font_20_regular", title: "Fonts", desc: "Install, manage", page: P + "FontsPage.qml", items: [
         { icon: "fl:text_font_20_regular", title: "Font details", desc: "Preview, faces, uninstall", page: P + "FontDetailPage.qml", props: { family: "Noto Sans" } }
     ] }
 ])
 
 var settings = [
+    { title: "Wobbly windows, blur, magic lamp", kw: "effects animation desktop cube wobbly blur translucency minimize open close window animation", icon: "fl:sparkle_20_regular", page: P + "EffectsPage.qml" },
     { title: "Lock screen timeout", kw: "screen timeout lock automatically idle autolock", icon: "fl:lock_closed_20_regular", page: P + "LockScreenPage.qml" },
     { title: "Lock screen picture", kw: "lock screen wallpaper slideshow spotlight", icon: "fl:lock_closed_20_regular", page: P + "LockScreenPage.qml" },
     { title: "Taskbar alignment", kw: "taskbar panel left center align", icon: "fl:panel_bottom_20_regular", page: P + "TaskbarPage.qml" },
@@ -47,4 +53,4 @@ var settings = [
     { title: "Dark mode", kw: "dark light theme color mode", icon: "fl:color_20_regular", page: P + "ColorsPage.qml" },
     { title: "Accent color", kw: "accent highlight color", icon: "fl:color_20_regular", page: P + "ColorsPage.qml" },
     { title: "Transparency effects", kw: "blur transparent translucent", icon: "fl:color_20_regular", page: P + "ColorsPage.qml" }
-]
+].concat(S.searchFor(["launchFeedback", "appDetails", "themeSchedule"]))

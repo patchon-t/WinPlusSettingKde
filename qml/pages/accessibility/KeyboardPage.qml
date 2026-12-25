@@ -122,4 +122,20 @@ SettingsPage {
             onToggled: (c) => Backend.a11yVkSet(c)
         }
     }
+
+    ExpanderCard {
+        icon: "fl:alert_20_regular"
+        title: "Shortcuts and warnings for these features"
+        description: "Turn features on by holding keys, get told when they change"
+        ExpanderRow { title: "Ask before a key press turns a feature on"; divider: false; A11yCfgToggle { group: "Keyboard"; key: "GestureConfirmation" } }
+        ExpanderRow { title: "Show a notification when a feature turns on or off"; A11yCfgToggle { group: "Keyboard"; key: "kNotifyAccessX" } }
+        ExpanderRow { title: "Beep when a feature turns on or off"; A11yCfgToggle { group: "Keyboard"; key: "AccessXBeep"; fallback: true } }
+        ExpanderRow { title: "Show a notification when a modifier key is locked"; A11yCfgToggle { group: "Keyboard"; key: "kNotifyModifiers" } }
+        ExpanderRow { id: idle; title: "Turn sticky and slow keys off when I stop typing"; A11yCfgToggle { id: idleT; group: "Keyboard"; key: "AccessXTimeout" } }
+        ExpanderRow {
+            title: "Time without typing"
+            visible: idleT.stored
+            A11yIntSlider { group: "Keyboard"; key: "AccessXTimeoutDelay"; fallback: 30; from: 1; to: 30; suffix: " min" }
+        }
+    }
 }

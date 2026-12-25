@@ -1,5 +1,6 @@
 .pragma library
 .import "helpers.js" as H
+.import "plasma_specs.js" as S
 
 // Time & language section. Owned by the Time & language agent.
 var P = "pages/time_language/"
@@ -15,7 +16,10 @@ var entry = H.custom("Time & language", "fl:globe_20_color", P + "TimeLanguagePa
       items: [
         { title: "Advanced keyboard settings", page: P + "AdvancedKeyboardPage.qml" },
         { title: "Keyboards", page: P + "KeyboardLayoutsPage.qml" },
-        { title: "Touch keyboard", page: P + "TouchKeyboardPage.qml" }
+        { title: "Touch keyboard", page: P + "TouchKeyboardPage.qml",
+          items: [S.entry("touchKeyboard", "fl:options_20_regular", "Sounds, vibration, accents, size", "Touch keyboard behavior")] },
+        { icon: "fl:key_command_20_regular", title: "Keyboard shortcuts", desc: "Change shortcuts of Plasma and apps, add your own", page: P + "ShortcutsPage.qml",
+          items: [{ icon: "fl:key_command_20_regular", title: "Shortcuts of an app", page: P + "ShortcutGroupPage.qml", props: { component: "std:File", componentName: "File" } }] }
       ] }
 ])
 
@@ -40,4 +44,4 @@ var settings = [
     { title: "Input language hot keys", kw: "switch keyboard layout shortcut alt shift", icon: "fl:keyboard_20_regular", page: P + "AdvancedKeyboardPage.qml" },
     { title: "Key repeat delay and rate", kw: "keyboard repeat delay rate numlock num lock", icon: "fl:keyboard_20_regular", page: P + "AdvancedKeyboardPage.qml" },
     { title: "Emoji panel", kw: "emoji emojier", icon: "fl:keyboard_20_regular", page: P + "TypingPage.qml" }
-]
+].concat(S.searchFor(["touchKeyboard"]))

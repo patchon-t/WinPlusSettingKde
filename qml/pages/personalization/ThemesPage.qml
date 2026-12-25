@@ -206,4 +206,11 @@ SettingsPage {
         clickable: true
         onClicked: Router.open("pages/accessibility/ContrastThemesPage.qml", {})
     }
+    SettingsCard {
+        icon: "fl:weather_moon_20_regular"
+        title: "Light and dark theme"
+        description: "Themes used by automatic switching"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "themeSchedule" })
+    }
 }

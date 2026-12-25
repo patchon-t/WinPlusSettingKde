@@ -1,5 +1,6 @@
 .pragma library
 .import "helpers.js" as H
+.import "plasma_specs.js" as S
 
 // Privacy & security section. Owned by the Privacy & security agent.
 var P = "pages/privacy/"
@@ -15,6 +16,9 @@ var firewallItems = [
     { icon: "fl:fire_20_regular", title: "Firewall & network protection", page: P + "FirewallPage.qml" }
 ]
 
+var legacy = S.entry("legacyApps", "fl:app_generic_20_regular", "What older apps can see and control")
+legacy.group = "Windows permissions"
+
 var entry = H.custom("Privacy & security", "fl:shield_20_color", P + "PrivacyPage.qml", [
     { group: "Security", icon: "fl:shield_20_regular", title: "Windows Security",
       desc: "Firewall and device security for your device", page: P + "WindowsSecurityPage.qml", items: firewallItems },
@@ -29,6 +33,9 @@ var entry = H.custom("Privacy & security", "fl:shield_20_color", P + "PrivacyPag
       desc: "Search history on this device", page: P + "SearchPermissionsPage.qml" },
     { group: "Windows permissions", icon: "fl:search_20_regular", title: "Searching Windows",
       desc: "Search indexing for faster results", page: P + "SearchingWindowsPage.qml" },
+    { group: "Windows permissions", icon: "fl:search_settings_20_regular", title: "Plasma search",
+      desc: "Choose what the Start menu and search bar look through", page: P + "PlasmaSearchPage.qml" },
+    legacy,
 
     perm("Location", "Which apps can access your location", "fl:location_20_regular", "location",
          { master: "Location services", masterDesc: "Not available on Linux. Control location per app below.",
@@ -67,4 +74,4 @@ var settings = [
     { title: "Search history on this device", kw: "krunner history search suggestions", icon: "fl:search_info_20_regular", page: P + "SearchPermissionsPage.qml" },
     { title: "Searching Windows", kw: "baloo index indexing find my files enhanced classic", icon: "fl:search_20_regular", page: P + "SearchingWindowsPage.qml" },
     { title: "Exclude folders from search", kw: "baloo exclude folder index", icon: "fl:folder_add_20_regular", page: P + "SearchingWindowsPage.qml" }
-]
+].concat(S.searchFor(["legacyApps"]))

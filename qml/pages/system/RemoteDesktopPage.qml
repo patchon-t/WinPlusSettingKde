@@ -18,6 +18,8 @@ SettingsPage {
     }
 
     Component.onCompleted: { Backend.sysCfgReload(); Backend.sysRefreshRdp() }
+
+    ResultBar { showSuccess: false }
     Timer { interval: 4000; repeat: true; running: true; onTriggered: Backend.sysRefreshRdp() }
 
     SettingsCard {
@@ -75,5 +77,15 @@ SettingsPage {
             model: ["Low", "Medium", "High", "Best"]
             values: ["25", "50", "75", "100"]
         }
+    }
+    CfgRows {
+        defaults: ({ file: "krdpserverrc", group: "General" })
+        rows: [
+            { icon: "fl:certificate_20_regular", title: "Security certificate", desc: "Used to encrypt connections", rows: [
+                { type: "toggle", title: "Create it automatically", key: "AutogenerateCertificates", def: "true" },
+                { type: "text", title: "Certificate file", key: "Certificate", def: "", placeholder: "Path to a .crt file", when: { key: "AutogenerateCertificates", def: "true", is: "false" } },
+                { type: "text", title: "Key file", key: "CertificateKey", def: "", placeholder: "Path to a .key file", when: { key: "AutogenerateCertificates", def: "true", is: "false" } }
+            ] }
+        ]
     }
 }

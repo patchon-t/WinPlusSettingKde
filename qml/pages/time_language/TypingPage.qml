@@ -46,6 +46,13 @@ SettingsPage {
         clickable: true
         onClicked: Router.open("pages/time_language/AdvancedKeyboardPage.qml", {})
     }
+    SettingsCard {
+        icon: "fl:key_command_20_regular"
+        title: "Keyboard shortcuts"
+        description: "Change shortcuts of Plasma and apps, add your own"
+        clickable: true
+        onClicked: Router.open("pages/time_language/ShortcutsPage.qml", {})
+    }
 
     SectionHeader { text: "Related settings" }
     SettingsCard {

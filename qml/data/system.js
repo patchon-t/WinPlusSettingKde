@@ -1,5 +1,6 @@
 .pragma library
 .import "helpers.js" as H
+.import "plasma_specs.js" as S
 
 // System section. Owned by the System agent.
 // Top page = Windows 11 24H2 order. N/A pages (Activation, Troubleshoot, Recovery, Projecting
@@ -12,7 +13,8 @@ var entry = H.list("System", "fl:laptop_20_color", [
         { icon: "fl:weather_moon_20_regular", title: "Night light", desc: "Use warmer colors to help block blue light", page: P + "NightLightPage.qml" },
         { icon: "fl:hdr_20_regular", title: "HDR", desc: "Brighter, more vivid picture in HDR content", page: P + "HdrPage.qml" },
         { icon: "fl:desktop_20_regular", title: "Advanced display", desc: "Display information, refresh rate", page: P + "AdvancedDisplayPage.qml" },
-        { icon: "fl:developer_board_20_regular", title: "Graphics", desc: "Variable refresh rate, screen tearing", page: P + "GraphicsPage.qml" },
+        { icon: "fl:developer_board_20_regular", title: "Graphics", desc: "Variable refresh rate, screen tearing", page: P + "GraphicsPage.qml",
+          items: [S.entry("renderer", "fl:developer_board_20_regular", "Rendering engine of Plasma and KDE apps")] },
         { icon: "fl:resize_20_regular", title: "Custom scaling", desc: "Enter a custom scaling size", page: P + "CustomScalingPage.qml" }
       ] },
     { icon: "fl:speaker_2_20_regular", title: "Sound", desc: "Volume levels, output, input, sound devices", page: P + "SoundPage.qml",
@@ -37,7 +39,20 @@ var entry = H.list("System", "fl:laptop_20_color", [
         { icon: "fl:folder_20_regular", title: "Where new content is saved", desc: "Documents, music, pictures and videos folders", page: P + "StoragePathsPage.qml" }
       ] },
     { icon: "fl:phone_laptop_20_regular", title: "Nearby sharing", desc: "KDE Connect, phones and other devices", page: P + "NearbySharingPage.qml" },
-    { icon: "fl:window_multiple_20_regular", title: "Multitasking", desc: "Snap windows, desktops, Alt + Tab", page: P + "MultitaskingPage.qml" },
+    { icon: "fl:window_multiple_20_regular", title: "Multitasking", desc: "Snap windows, desktops, Alt + Tab, window rules", page: P + "MultitaskingPage.qml",
+      items: [
+        S.entry("windowBehavior", "fl:window_settings_20_regular", "Focus, placement, snapping distance, picture in picture"),
+        S.entry("windowActions", "fl:cursor_click_20_regular", "What clicks and the scroll wheel do on windows"),
+        S.entry("tabbox", "fl:window_multiple_20_regular", "Look and contents of Alt + Tab"),
+        S.entry("tabboxAlt", "fl:window_multiple_20_regular", "A second switcher with its own shortcuts"),
+        { icon: "fl:border_outside_20_regular", title: "Screen edges", desc: "Hot corners, edges and touch swipes", page: P + "ScreenEdgesPage.qml" },
+        { icon: "fl:window_wrench_20_regular", title: "Window rules", desc: "Set the size, position and behavior of certain windows", page: P + "WindowRulesPage.qml",
+          items: [{ icon: "fl:window_wrench_20_regular", title: "Window rule", page: P + "WindowRulePage.qml", props: { ruleId: "" } }] },
+        { icon: "fl:script_20_regular", title: "Window scripts", desc: "KWin add-ons that change how windows behave", page: P + "KwinScriptsPage.qml",
+          items: [S.entry("videowall", "fl:video_20_regular", "")] },
+        { icon: "fl:squares_nested_20_regular", title: "Activities", desc: "Separate sets of windows, wallpapers and recent files", page: P + "ActivitiesPage.qml" }
+      ] },
+    S.entry("general", "fl:cursor_hover_20_regular", "Single click, smooth scrolling, tooltips, touch mode"),
     { icon: "fl:code_20_regular", title: "For developers", desc: "Terminal and other developer settings", page: P + "DevelopersPage.qml" },
     { icon: "fl:remote_20_regular", title: "Remote Desktop", desc: "Remote desktop users, connection permissions", page: P + "RemoteDesktopPage.qml" },
     { icon: "fl:clipboard_20_regular", title: "Clipboard", desc: "Clipboard history, clear clipboard data", page: P + "ClipboardPage.qml" },
@@ -81,7 +96,7 @@ var settings = [
     { title: "Lid & power controls", kw: "lid close power button shutdown suspend", icon: "fl:plug_connected_20_regular", page: P + "PowerPage.qml" },
     // Storage
     { title: "Temporary files", kw: "trash recycle bin cache thumbnails clean free up space", icon: "fl:delete_20_regular", page: P + "StorageTempFilesPage.qml" },
-    { title: "Disks & volumes", kw: "drives partitions mount lsblk", icon: "fl:hard_drive_20_regular", page: P + "StorageDisksPage.qml" },
+    { title: "Disks & volumes", kw: "drives partitions mount lsblk health smart temperature ssd failing", icon: "fl:hard_drive_20_regular", page: P + "StorageDisksPage.qml" },
     { title: "Where new content is saved", kw: "documents pictures music videos downloads folders xdg", icon: "fl:folder_20_regular", page: P + "StoragePathsPage.qml" },
     { title: "Low disk space warning", kw: "free space notification", icon: "fl:alert_20_regular", page: P + "StoragePage.qml" },
     // Others
@@ -93,5 +108,7 @@ var settings = [
     { title: "Remote Desktop port", kw: "rdp krdp remote connect port users", icon: "fl:remote_20_regular", page: P + "RemoteDesktopPage.qml" },
     { title: "Save files I receive to", kw: "bluetooth receive kde connect share", icon: "fl:folder_20_regular", page: P + "NearbySharingPage.qml" },
     { title: "Device specifications", kw: "processor ram cpu gpu graphics card device id model", icon: "fl:info_20_regular", page: P + "AboutPage.qml" },
+    { title: "Hot corners", kw: "screen edge corner overview show desktop lock", icon: "fl:border_outside_20_regular", page: P + "ScreenEdgesPage.qml" },
+    { title: "Make a window stay on top", kw: "always on top rule keep above opacity no title bar", icon: "fl:window_wrench_20_regular", page: P + "WindowRulesPage.qml" },
     { title: "Rename this PC", kw: "rename hostname computer name", icon: "fl:laptop_20_color", page: P + "AboutPage.qml" }
-]
+].concat(S.searchFor(["windowBehavior", "windowActions", "tabbox", "general", "renderer"]))
