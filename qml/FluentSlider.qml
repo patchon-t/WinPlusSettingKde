@@ -36,7 +36,7 @@ Slider {
             height: width
             radius: width / 2
             color: Theme.accent
-            Behavior on width { NumberAnimation { duration: 100 } }
+            Behavior on width { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate } }
         }
     }
 }

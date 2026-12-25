@@ -1,5 +1,6 @@
 .pragma library
 .import "helpers.js" as H
+.import "plasma_specs.js" as S
 
 // Network & internet section. Owned by the Network & internet agent.
 var P = "pages/network/"
@@ -26,6 +27,8 @@ var entry = H.custom("Network & internet", "fl:wifi_20_color", P + "NetworkPage.
     { icon: "fl:lock_shield_20_regular", title: "VPN", page: P + "VpnPage.qml" },
     { icon: "fl:phone_laptop_20_regular", title: "Mobile hotspot", page: P + "HotspotPage.qml" },
     { icon: "fl:airplane_20_regular", title: "Airplane mode", page: P + "AirplanePage.qml" },
+    { icon: "fl:cellular_data_1_20_regular", title: "Cellular", desc: "Mobile data, APN, roaming", page: P + "CellularPage.qml" },
+    S.entry("connection", "fl:arrow_swap_20_regular", "File transfers in KDE apps"),
     { icon: "fl:globe_20_regular", title: "Proxy", page: P + "ProxyPage.qml" },
     { icon: "fl:wifi_settings_20_regular", title: "Advanced network settings", page: P + "AdvancedNetworkPage.qml",
       items: advancedItems }
@@ -49,4 +52,4 @@ var settings = [
     { title: "Advanced network settings", kw: "network adapters enable disable properties", icon: "fl:wifi_settings_20_regular", page: P + "AdvancedNetworkPage.qml" },
     { title: "Network adapters", kw: "adapter ethernet wifi disable enable interface", icon: "fl:plug_connected_20_regular", page: P + "AdvancedNetworkPage.qml" },
     { title: "Network reset", kw: "reset network restart networking", icon: "fl:arrow_reset_20_regular", page: P + "NetworkResetPage.qml" }
-]
+].concat(S.searchFor(["connection"]))

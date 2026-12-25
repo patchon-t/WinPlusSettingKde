@@ -19,6 +19,7 @@ one mixin per Settings section so sections can be worked on in parallel:
     accessibility.py    Accessibility
     privacy.py          Privacy & security
     updates.py          System updates
+    plasma.py           Plasma-only settings used by several sections (plm*)
 
 Every name a mixin defines (Signals, Properties, Slots, helpers, state)
 shares ONE namespace. _check_unique() refuses to start if two mixins
@@ -37,6 +38,7 @@ from .gaming import GamingMixin
 from .icons import IconProvider
 from .network import NetworkMixin
 from .personalization import PersonalizationMixin
+from .plasma import PlasmaMixin
 from .privacy import PrivacyMixin
 from .system import SystemMixin
 from .time_language import TimeLanguageMixin
@@ -54,6 +56,7 @@ SECTIONS = [
     ("accessibility", AccessibilityMixin),
     ("privacy", PrivacyMixin),
     ("updates", UpdatesMixin),
+    ("plasma", PlasmaMixin),
 ]
 
 
@@ -73,7 +76,7 @@ _check_unique()
 
 class Backend(QObject, CoreMixin, SystemMixin, BluetoothMixin, NetworkMixin,
               PersonalizationMixin, AppsMixin, AccountsMixin, TimeLanguageMixin,
-              GamingMixin, AccessibilityMixin, PrivacyMixin, UpdatesMixin):
+              GamingMixin, AccessibilityMixin, PrivacyMixin, UpdatesMixin, PlasmaMixin):
     def __init__(self):
         QObject.__init__(self)
         self._init_core()

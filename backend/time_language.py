@@ -27,7 +27,7 @@ HOTKEYS = [("", "Not assigned"), ("grp:alt_shift_toggle", "Alt + Shift"),
            ("grp:alt_space_toggle", "Alt + Space"), ("grp:caps_toggle", "Caps Lock")]
 SWITCH_MODES = ["Global", "WinClass", "Window", "Desktop"]
 LOCALE_FILE = "plasma-localerc"
-REGION_KEYS = ["LC_ADDRESS", "LC_TELEPHONE", "LC_PAPER", "LC_MEASUREMENT"]
+REGION_KEYS = ["LC_ADDRESS", "LC_TELEPHONE", "LC_PAPER", "LC_MEASUREMENT", "LC_NAME"]
 FORMAT_KEYS = ["LC_TIME", "LC_NUMERIC", "LC_MONETARY"]
 
 

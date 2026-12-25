@@ -12,7 +12,7 @@ SettingsPage {
     property string result: ""
     property bool resultOk: true
 
-    Component.onCompleted: Backend.refreshPrvActivity()
+    Component.onCompleted: { Backend.refreshPrvActivity(); Backend.refreshPlmHistoryApps() }
 
     Connections {
         target: Backend
@@ -53,6 +53,26 @@ SettingsPage {
             model: page.monthLabels
             currentIndex: Math.max(0, page.monthValues.indexOf(Backend.prvActivityMonths))
             onActivated: (i) => Backend.setPrvActivityMonths(page.monthValues[i])
+        }
+    }
+
+    ExpanderCard {
+        icon: "fl:apps_list_20_regular"
+        title: "Apps"
+        description: "Choose whose recent files are remembered"
+        enabled: Backend.prvActivityWhat !== 2
+        ExpanderRow { visible: Backend.plmHistoryApps.length === 0; divider: false; title: "No app has saved recent files yet" }
+        Repeater {
+            model: Backend.plmHistoryApps.map(a => a.id)
+            delegate: ExpanderRow {
+                id: ar
+                required property string modelData
+                required property int index
+                readonly property var app: Backend.plmHistoryApps.find(a => a.id === modelData) || ({ name: "", allowed: true })
+                divider: index > 0
+                title: app.name
+                FluentToggle { checked: ar.app.allowed; onToggled: (c) => { Backend.plmSetHistoryApp(ar.modelData, c); Backend.refreshPrvActivity() } }
+            }
         }
     }
 

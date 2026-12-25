@@ -316,7 +316,7 @@ remove, connect, disconnect, devices, info, system-alias`.
 | BT.MSE.3 | Enhance pointer precision | `pointerAccelerationProfileAdaptive` true / `pointerAccelerationProfileFlat` true | SRC |
 | BT.MSE.4 | Scrolling: Roll the mouse wheel to scroll (Multiple lines / One screen) | — | N/A — hide |
 | BT.MSE.5 | Lines to scroll at a time | `scrollFactor` (rw, qreal multiplier) | PARTIAL · SRC |
-| BT.MSE.6 | Scroll inactive windows when hovering over them | `kwinrc [MouseBindings] CommandWindowWheel {Scroll, ActivateScroll, ActivateRaiseAndScroll}`: on = Scroll | SRC `kwin/src/kcms/options/kwinoptions_settings.kcfg` |
+| BT.MSE.6 | Scroll inactive windows when hovering over them | `kwinrc [MouseBindings] CommandWindowWheel {Scroll, "Activate and scroll", "Activate, raise and scroll"}` (default Scroll), shown as a 3-choice list | SRC `kwin/src/options.cpp`, `kwin/src/kcms/options/windows.cpp` |
 | BT.MSE.7 | Scrolling direction (Down motion scrolls down/up) | `naturalScroll` (rw) | SRC |
 | BT.MSE.8 | Related: Additional mouse settings (double-click speed) | `kdeglobals [KDE] DoubleClickInterval (Int ms, 400)` | SRC `plasma-desktop/kcms/workspaceoptions/workspaceoptions_kdeglobalssettings.kcfg` |
 | BT.MSE.9 | Related: Mouse pointer → Accessibility › Mouse pointer and touch | link | — |
@@ -557,7 +557,7 @@ list-timezones, set-local-rtc, set-ntp, timesync-status, show-timesync, ntp-serv
 | TL.LR.1 | Windows display language | `plasma-localerc [Translations] LANGUAGE` (colon list) | SRC `plasma-workspace/kcms/region_language/regionandlangsettingsbase.kcfg` |
 | TL.LR.2 | Preferred languages: list, Add a language, ⋯ move up/down/remove | same `LANGUAGE` list order; installing translations = distro packages | SRC · install N/A — disabled |
 | TL.LR.2a | ⋯ Language options: language pack, handwriting, speech, Keyboards (Add a keyboard) | keyboards → TL.TYP.5 | link |
-| TL.LR.3 | Country or region | `plasma-localerc [Formats] LC_ADDRESS, LC_TELEPHONE, LC_PAPER, LC_MEASUREMENT` | PARTIAL · SRC |
+| TL.LR.3 | Country or region | `plasma-localerc [Formats] LC_ADDRESS, LC_TELEPHONE, LC_PAPER, LC_MEASUREMENT, LC_NAME` | PARTIAL · SRC |
 | TL.LR.4 | Regional format (+ › Change formats: calendar, first day of week, short/long date, short/long time) | `[Formats] LANG, LC_TIME, LC_NUMERIC, LC_MONETARY…`; individual date patterns are fixed by the locale (show read-only preview) | PARTIAL · SRC |
 | TL.LR.4a | (needed after choosing a locale) generate locale | system bus `org.kde.localegenhelper /LocaleGenHelper org.kde.localegenhelper.LocaleGenHelper.enableLocales(as)` ⚠polkit | SRC `kcms/region_language/localegenhelper/` |
 | TL.LR.5 | Related: Administrative language settings | `localectl set-locale` ⚠polkit | CLI |
@@ -623,6 +623,7 @@ Hide: Text cursor, Captions, Speech, Eye control. KWin effects: enable with `kwi
 | A11Y.NAR.2 | Narrator settings (voice, speed, verbosity…) | — | N/A — hide |
 | A11Y.AUD.1 | Mono audio | = SYS.SND.3 | N/A — disabled |
 | A11Y.AUD.2 | Flash my screen during audio notifications | `kaccessrc [Bell] VisibleBell (Bool)`, `VisibleBellInvert`, `VisibleBellColor`, `VisibleBellPause` | SRC `kcmaccessibilitybell.kcfg` |
+| A11Y.AUD.3 | (Plasma) System bell | `kaccessrc [Bell] SystemBell (Bool, default true)` | SRC `kcmaccessibilitybell.kcfg`, `kwin/src/plugins/systembell/systembell.cpp` |
 | A11Y.KB.1 | Sticky keys (toggle + ›) | `kaccessrc [Keyboard] StickyKeys`; › Lock shortcut keys when pressed twice = `StickyKeysLatch`; Turn off when two keys pressed = `StickyKeysAutoOff`; Play a sound = `StickyKeysBeep` | SRC `kcmaccessibilitykeyboard.kcfg` |
 | A11Y.KB.1a | › Keyboard shortcut for Sticky keys (press Shift 5 times) | `kaccessrc [Keyboard] Gestures (Bool)`, `GestureConfirmation` | SRC `kcmaccessibilityactivationgestures.kcfg` |
 | A11Y.KB.2 | Filter keys (toggle + ›: ignore quick / repeated keystrokes, beep) | `SlowKeys`, `SlowKeysDelay`, `SlowKeysPressBeep/AcceptBeep/RejectBeep`; `BounceKeys`, `BounceKeysDelay`, `BounceKeysRejectBeep` | SRC `kcmaccessibilitykeyboardfilters.kcfg` |
@@ -699,6 +700,301 @@ Sources: PackageKit (distro), Flatpak, fwupd (firmware = Win "driver/optional up
 
 ---
 
+## 12. Plasma settings  · owner: `backend/plasma.py`, `qml/data/plasma_specs.js`
+
+Settings from KDE System Settings that have no Windows 11 page. Checked in KDE source (Plasma 6.7) and, where the hardware allowed it,
+by running the app against a real KWin 6.7.5 session in a Kubuntu/Ubuntu 26.10 container (**RUN**).
+
+### 12.1 Pages with their own code
+
+| Setting | Page | Linux mechanism | Verified |
+|---|---|---|---|
+| Desktop effects | `personalization/EffectsPage` | `kwinrc [Plugins] <id>Enabled`; `/Effects org.kde.kwin.Effects.{loadEffect,unloadEffect,reconfigureEffect}(s)` | RUN |
+| Window scripts | `system/KwinScriptsPage` | `kwinrc [Plugins] <id>Enabled`; `/Scripting org.kde.kwin.Scripting.{start,unloadScript}`; `kpackagetool6 -t KWin/Script` | RUN (on/off); installing a file: not run |
+| Screen edges, touch swipes | `system/ScreenEdgesPage` | `kwinrc [ElectricBorders]`, `[TouchEdges]`, `[Effect-*] BorderActivate*` / `TouchBorderActivate*`, `[TabBox] BorderActivate*` | RUN |
+| Window rules | `system/WindowRulesPage` | `kwinrulesrc [General] count, rules` + one group per rule; `org.kde.KWin.queryWindowInfo` | RUN (picking a window: not run) |
+| Activities | `system/ActivitiesPage` | `org.kde.ActivityManager /ActivityManager/Activities`: `ListActivitiesWithInformation, AddActivity, RemoveActivity, SetActivityName, SetActivityIcon, SetCurrentActivity`; private: `/ActivityManager/Features SetValue(isOTR)` | RUN |
+| Keyboard shortcuts | `time_language/ShortcutsPage` | `org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel`: `allComponents, setForeignShortcutKeys, doRegister, unregister, blockGlobalShortcuts`; component `allShortcutInfos`; standard keys in `kdeglobals [Shortcuts]` | RUN |
+| Plasma search | `privacy/PlasmaSearchPage` | `krunnerrc [Plugins] <id>Enabled`, `[Plugins][Favorites] plugins` | RUN |
+| Login screen | `accounts/LoginScreenPage` | `/etc/sddm.conf.d/kde_settings.conf` or `/etc/plasmalogin.conf`, `[Autologin]`, `[Theme]` · ⚠ root (one `pkexec`) | File writing: RUN; password prompt: not run |
+| Device actions | `bluetooth/DeviceActionsPage` | `~/.local/share/solid/actions/*.desktop` | RUN |
+| Touchscreen | `bluetooth/TouchscreenPage` | `org.kde.KWin.InputDevice` `enabled`, `outputName` | SRC, no hardware |
+| Game controllers | `gaming/ControllersPage` | Linux joystick API `/dev/input/js*` | Parsing only, no hardware |
+| Cellular | `network/CellularPage` | `mmcli -J`, `nmcli radio wwan`, `nmcli connection` type `gsm` | CLI, no hardware |
+| Recent files per app | `privacy/ActivityHistoryPage` | `kactivitymanagerd-pluginsrc [Plugin-org.kde.ActivityManager.Resources.Scoring]` | SRC |
+| Drive health | `system/StorageDisksPage` | `org.freedesktop.UDisks2` `GetManagedObjects`: `Drive.Ata` / `NVMe.Controller` Smart* | D-Bus API, no hardware |
+| Remote Desktop certificate | `system/RemoteDesktopPage` | `openssl req -x509`; `krdpserverrc [General] Certificate, CertificateKey` (`krdp/src/kcm/kcmkrdpserver.cpp`) | RUN |
+
+### 12.2 Settings from specs
+
+Generated from `plasma_specs.js`. Default first; sliders list their stored range.
+
+**Window behavior** · source `kwin/src/options.cpp, kwin/src/kcms/options/kwinoptions_settings.kcfg`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Activate windows | `kwinrc [Windows] FocusPolicy`<br>`kwinrc [Windows] NextFocusPrefersMouse` | ClickToFocus, false | ClickToFocus + false; ClickToFocus + true; FocusFollowsMouse + false; FocusFollowsMouse + true; FocusUnderMouse + false; FocusStrictlyUnderMouse + false |
+| Delay before focus follows the mouse | `kwinrc [Windows] DelayFocusInterval` | 300 | 0 to 3000 |
+| Focus stealing prevention | `kwinrc [Windows] FocusStealingPreventionLevel` | 1 | 0; 1; 2; 3; 4 |
+| Click to bring a window to the front | `kwinrc [Windows] ClickRaise` | true | true / false |
+| Bring windows to the front on hover | `kwinrc [Windows] AutoRaise` | false | true / false |
+| Hover time | `kwinrc [Windows] AutoRaiseInterval` | 750 | 0 to 3000 |
+| Keep a separate active window on each display | `kwinrc [Windows] SeparateScreenFocus` | true | true / false |
+| Where new windows open | `kwinrc [Windows] Placement` | Centered | Smart; Maximizing; Random; Centered; ZeroCornered; UnderMouse |
+| Remember window positions | `kdeglobals [General] AllowKDEAppsToRememberWindowPositions` | true | true / false |
+| When I activate a window on another desktop | `kwinrc [Windows] ActivationDesktopPolicy` | SwitchToOtherDesktop | SwitchToOtherDesktop; BringToCurrentDesktop |
+| Snap to screen edges | `kwinrc [Windows] BorderSnapZone` | 10 | 0 to 100 |
+| Snap to other windows | `kwinrc [Windows] WindowSnapZone` | 10 | 0 to 100 |
+| Snap to the screen center | `kwinrc [Windows] CenterSnapZone` | 0 | 0 to 100 |
+| Snap only when windows overlap | `kwinrc [Windows] SnapOnlyWhenOverlapping` | false | true / false |
+| Position | `kwinrc [Windows] PictureInPictureHomeCorner` | BottomRightCorner | TopLeftCorner; TopRightCorner; BottomLeftCorner; BottomRightCorner |
+| Distance from the screen edge | `kwinrc [Windows] PictureInPictureMargin` | 20 | 0 to 100 |
+
+**Title bar & window actions** · source `kwin/src/options.cpp, kwin/src/kcms/options/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Double-click | `kwinrc [Windows] TitlebarDoubleClickCommand` | Maximize | Maximize; Maximize (vertical only); Maximize (horizontal only); Minimize; Lower; Close; OnAllDesktops; Nothing |
+| Scroll wheel | `kwinrc [MouseBindings] CommandTitlebarWheel` | Nothing | Raise/Lower; Maximize/Restore; Above/Below; Previous/Next Desktop; Change Opacity; Nothing |
+| Left click | `kwinrc [MouseBindings] CommandActiveTitlebar1` | Raise | Raise; Lower; Toggle raise and lower; Minimize; Close; Operations menu; Nothing |
+| Middle click | `kwinrc [MouseBindings] CommandActiveTitlebar2` | Nothing | Raise; Lower; Toggle raise and lower; Minimize; Close; Operations menu; Nothing |
+| Right click | `kwinrc [MouseBindings] CommandActiveTitlebar3` | Operations menu | Raise; Lower; Toggle raise and lower; Minimize; Close; Operations menu; Nothing |
+| Left click | `kwinrc [MouseBindings] CommandInactiveTitlebar1` | Activate and raise | Activate and raise; Activate and lower; Activate; Raise; Lower; Toggle raise and lower; Minimize; Close; Operations menu; Nothing |
+| Middle click | `kwinrc [MouseBindings] CommandInactiveTitlebar2` | Nothing | Activate and raise; Activate and lower; Activate; Raise; Lower; Toggle raise and lower; Minimize; Close; Operations menu; Nothing |
+| Right click | `kwinrc [MouseBindings] CommandInactiveTitlebar3` | Operations menu | Activate and raise; Activate and lower; Activate; Raise; Lower; Toggle raise and lower; Minimize; Close; Operations menu; Nothing |
+| Left click | `kwinrc [Windows] MaximizeButtonLeftClickCommand` | Maximize | Maximize; Maximize (vertical only); Maximize (horizontal only) |
+| Middle click | `kwinrc [Windows] MaximizeButtonMiddleClickCommand` | Maximize (vertical only) | Maximize; Maximize (vertical only); Maximize (horizontal only) |
+| Right click | `kwinrc [Windows] MaximizeButtonRightClickCommand` | Maximize (horizontal only) | Maximize; Maximize (vertical only); Maximize (horizontal only) |
+| Double-click a window border to maximize | `kwinrc [MouseBindings] DoubleClickBorderToMaximize` | true | true / false |
+| Left click | `kwinrc [MouseBindings] CommandWindow1` | Activate, pass click and raise on release | Activate, pass click and raise on release; Activate, raise and pass click; Activate and pass click; Activate; Activate and raise |
+| Middle click | `kwinrc [MouseBindings] CommandWindow2` | Activate and pass click | Activate, raise and pass click; Activate and pass click; Activate; Activate and raise |
+| Right click | `kwinrc [MouseBindings] CommandWindow3` | Activate and pass click | Activate, raise and pass click; Activate and pass click; Activate; Activate and raise |
+| Scroll wheel | `kwinrc [MouseBindings] CommandWindowWheel` | Scroll | Scroll; Activate and scroll; Activate, raise and scroll |
+| Key | `kwinrc [MouseBindings] CommandAllKey` | Meta | Meta; Alt |
+| Left click | `kwinrc [MouseBindings] CommandAll1` | Move | Move; Activate, raise and move; Toggle raise and lower; Resize; Raise; Lower; Minimize; Decrease Opacity; Increase Opacity; Operations menu; Nothing |
+| Middle click | `kwinrc [MouseBindings] CommandAll2` | Toggle raise and lower | Move; Activate, raise and move; Toggle raise and lower; Resize; Raise; Lower; Minimize; Decrease Opacity; Increase Opacity; Operations menu; Nothing |
+| Right click | `kwinrc [MouseBindings] CommandAll3` | Resize | Move; Activate, raise and move; Toggle raise and lower; Resize; Raise; Lower; Minimize; Decrease Opacity; Increase Opacity; Operations menu; Nothing |
+| Scroll wheel | `kwinrc [MouseBindings] CommandAllWheel` | Nothing | Raise/Lower; Maximize/Restore; Above/Below; Previous/Next Desktop; Change Opacity; Nothing |
+
+**Task switcher** · source `kwin/src/kcms/tabbox/kwintabboxsettings.kcfg`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Show the switcher while switching | `kwinrc [TabBox] ShowTabBox` | true | true / false |
+| Switcher layout | `kwinrc [TabBox] LayoutName` | thumbnail_grid | list from the system |
+| Show the selected window | `kwinrc [TabBox] HighlightWindows` | true | true / false |
+| Delay before the switcher appears | `kwinrc [TabBox] DelayTime` | 90 | 0 to 1000 |
+| Order | `kwinrc [TabBox] SwitchingMode` | 0 | 0; 1 |
+| Virtual desktops | `kwinrc [TabBox] DesktopMode` | 1 | 0; 1; 2 |
+| Activities | `kwinrc [TabBox] ActivitiesMode` | 1 | 0; 1; 2 |
+| Displays | `kwinrc [TabBox] MultiScreenMode` | 0 | 0; 1; 2 |
+| Minimized windows | `kwinrc [TabBox] MinimizedMode` | 0 | 0; 1; 2 |
+| Apps with several windows | `kwinrc [TabBox] ApplicationsMode` | 0 | 0; 1 |
+| Put minimized windows last | `kwinrc [TabBox] OrderMinimizedMode` | 0 | 1 / 0 |
+| Include Show desktop | `kwinrc [TabBox] ShowDesktopMode` | 0 | 1 / 0 |
+
+**Alternative task switcher** · source `kwin/src/kcms/tabbox/kwintabboxsettings.kcfg`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Show the switcher while switching | `kwinrc [TabBoxAlternative] ShowTabBox` | true | true / false |
+| Switcher layout | `kwinrc [TabBoxAlternative] LayoutName` | thumbnail_grid | list from the system |
+| Show the selected window | `kwinrc [TabBoxAlternative] HighlightWindows` | true | true / false |
+| Delay before the switcher appears | `kwinrc [TabBoxAlternative] DelayTime` | 90 | 0 to 1000 |
+| Order | `kwinrc [TabBoxAlternative] SwitchingMode` | 0 | 0; 1 |
+| Virtual desktops | `kwinrc [TabBoxAlternative] DesktopMode` | 1 | 0; 1; 2 |
+| Activities | `kwinrc [TabBoxAlternative] ActivitiesMode` | 1 | 0; 1; 2 |
+| Displays | `kwinrc [TabBoxAlternative] MultiScreenMode` | 0 | 0; 1; 2 |
+| Minimized windows | `kwinrc [TabBoxAlternative] MinimizedMode` | 0 | 0; 1; 2 |
+| Apps with several windows | `kwinrc [TabBoxAlternative] ApplicationsMode` | 0 | 0; 1 |
+| Put minimized windows last | `kwinrc [TabBoxAlternative] OrderMinimizedMode` | 0 | 1 / 0 |
+| Include Show desktop | `kwinrc [TabBoxAlternative] ShowDesktopMode` | 0 | 1 / 0 |
+
+**Clicks, scrolling & hints** · source `plasma-desktop/kcms/workspaceoptions/, plasma-workspace/kcms/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Open files and folders with | `kdeglobals [KDE] SingleClick` | false | false; true |
+| When I drop files on another folder | `kdeglobals [KDE] DndBehavior` | AlwaysAsk | AlwaysAsk; MoveIfSameDevice |
+| Smooth scrolling | `kdeglobals [KDE] SmoothScroll` | true | true / false |
+| Clicking in a scroll bar's track | `kdeglobals [KDE] ScrollbarLeftClickNavigatesByPage` | false | false; true |
+| Show tooltips on hover | `plasmarc [PlasmaToolTips] Delay` | 0.7 | 0.7 / -1 |
+| Show messages for volume, brightness and similar changes | `plasmarc [OSD] Enabled` | true | true / false |
+| Show a message when the keyboard layout changes | `plasmarc [OSD] kbdLayoutChangedEnabled` | true | true / false |
+| Touch mode | `kwinrc [Input] TabletMode` | auto | auto; on; off |
+| Paste selected text with the middle mouse button | `kwinrc [Wayland] EnablePrimarySelection` | true | true / false |
+
+**Launch feedback** · source `plasma-workspace/kcms/feedback/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Pointer animation | `klaunchrc [FeedbackStyle] BusyCursor`<br>`klaunchrc [BusyCursorSettings] Blinking`<br>`klaunchrc [BusyCursorSettings] Bouncing` | true, false, true | false + false + false; true + false + false; true + true + false; true + false + true |
+| Stop the pointer animation after | `klaunchrc [BusyCursorSettings] Timeout` | 5 | 1 to 60 |
+| Taskbar animation | `klaunchrc [FeedbackStyle] TaskbarButton` | true | true / false |
+| Stop the taskbar animation after | `klaunchrc [TaskbarButtonSettings] Timeout` | 5 | 1 to 60 |
+
+**Buttons, menus & toolbars** · source `plasma-workspace/kcms/style/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Show icons on buttons | `kdeglobals [KDE] ShowIconsOnPushButtons` | true | true / false |
+| Show icons in menus | `kdeglobals [KDE] ShowIconsInMenuItems` | true | true / false |
+| Main toolbar | `kdeglobals [Toolbar style] ToolButtonStyle` | TextBesideIcon | NoText; TextOnly; TextBesideIcon; TextUnderIcon |
+| Other toolbars | `kdeglobals [Toolbar style] ToolButtonStyleOtherToolbars` | TextBesideIcon | NoText; TextOnly; TextBesideIcon; TextUnderIcon |
+| Show tooltips on title bar buttons | `kwinrc [org.kde.kdecoration2] ShowToolTips` | true | true / false |
+| Close a window by double-clicking its menu button | `kwinrc [org.kde.kdecoration2] CloseOnDoubleClickOnMenu` | false | true / false |
+
+**Light and dark theme** · source `plasma-workspace/kcms/lookandfeel/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Theme for the day | `kdeglobals [KDE] DefaultLightLookAndFeel` | org.kde.breeze.desktop | list from the system |
+| Theme for the night | `kdeglobals [KDE] DefaultDarkLookAndFeel` | org.kde.breezedark.desktop | list from the system |
+| Wait until I'm away before switching | `kdeglobals [KDE] AutomaticLookAndFeelOnIdle` | true | true / false |
+| Time away | `kdeglobals [KDE] AutomaticLookAndFeelIdleInterval` | 5 | 1 to 60 |
+
+**App rendering** · source `plasma-desktop/kcms/qtquicksettings/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Rendering engine | `kdeglobals [QtQuickRendererSettings] SceneGraphBackend` | automaticbackend | automaticbackend; opengl; software; vulkan |
+| Render loop | `kdeglobals [QtQuickRendererSettings] RenderLoop` | automaticloop | automaticloop; basic; threaded |
+| Force the OpenGL core profile | `kdeglobals [QtQuickRendererSettings] ForceGlCoreProfile` | false | true / false |
+
+**Legacy X11 apps** · source `kwin/src/kcms/xwayland/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Let older apps read keys typed in other apps | `kwinrc [Xwayland] XwaylandEavesdrops` | Combinations | None; Modifiers; Combinations; All |
+| Also let them see mouse buttons | `kwinrc [Xwayland] XwaylandEavesdropsMouse` | false | true / false |
+| Let older apps control the pointer and keyboard without asking | `kwinrc [Xwayland] XwaylandEisNoPrompt` | false | true / false |
+
+**Sign out & restore** · source `plasma-desktop/kcms/ksmserver/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Ask before I sign out, restart or shut down | `ksmserverrc [General] confirmLogout` | true | true / false |
+| Apps that shouldn't be restored | `ksmserverrc [General] excludeApps` | empty | text |
+
+**Connection preferences** · source `kio-extras/kcms/netpref/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Keep files that were only partly transferred | `kio_ftprc [<default>] MarkPartial` | true | true / false |
+| Use passive mode for FTP | `kio_ftprc [<default>] DisablePassiveMode` | false | true / false |
+
+**Behavior** · source `plasma-keyboard/src/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Play key sounds as I type | `plasmakeyboardrc [General] soundEnabled` | false | true / false |
+| Vibrate when I press a key | `plasmakeyboardrc [General] vibrationEnabled` | true | true / false |
+| Vibration length | `plasmakeyboardrc [General] vibrationMs` | 10 | 5 to 100 |
+| Capitalize the first letter of each sentence | `plasmakeyboardrc [General] autoCapitalizationEnabled` | true | true / false |
+| Fill the width of the screen | `plasmakeyboardrc [General] panelFillScreenWidth` | true | true / false |
+| Move around the keyboard with arrow keys | `plasmakeyboardrc [General] keyboardNavigationEnabled` | false | true / false |
+| Hold a physical key to choose accents | `plasmakeyboardrc [General] diacriticsPopupEnabled` | true | true / false |
+| Hold time | `plasmakeyboardrc [General] diacriticsHoldThresholdMs` | 600 | 200 to 1500 |
+
+**Video wall** · source `kwin/src/plugins/videowall/`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| Only for certain apps | `kwinrc [Script-videowall] ApplyTo` | true | true / false |
+| Apps | `kwinrc [Script-videowall] Whitelist` | vlc, xv, vdpau, smplayer, dragon, xine, ffplay, mplayer | text |
+| Leave out some apps | `kwinrc [Script-videowall] Ignore` | false | true / false |
+| Apps to leave out | `kwinrc [Script-videowall] Blacklist` | empty | text |
+
+**Effect options** · source `kwin/src/plugins/<effect>/*.kcfg`, applied with `reconfigureEffect`
+
+| Setting | Key | Default | Values |
+|---|---|---|---|
+| blur: Blur strength | `kwinrc [Effect-blur] BlurStrength` | 15 | 1 to 15 |
+| blur: Noise | `kwinrc [Effect-blur] NoiseStrength` | 5 | 0 to 14 |
+| blur: Saturation | `kwinrc [Effect-blur] Saturation` | 150 | 100 to 500 |
+| diminactive: Strength | `kwinrc [Effect-diminactive] Strength` | 25 | 10 to 90 |
+| diminactive: Dim panels | `kwinrc [Effect-diminactive] DimPanels` | false | true / false |
+| diminactive: Dim the desktop | `kwinrc [Effect-diminactive] DimDesktop` | false | true / false |
+| diminactive: Dim windows kept above others | `kwinrc [Effect-diminactive] DimKeepAbove` | false | true / false |
+| diminactive: Treat an app's windows as one | `kwinrc [Effect-diminactive] DimByGroup` | true | true / false |
+| diminactive: Dim when a full-screen window is active | `kwinrc [Effect-diminactive] DimFullScreen` | true | true / false |
+| fadedesktop: Duration | `kwinrc [Effect-fadedesktop] AnimationDuration` | 250 | 0 to 1000 |
+| glide: Duration | `kwinrc [Effect-glide] Duration` | 0 | 0 to 1000 |
+| glide: Opening: rotate around | `kwinrc [Effect-glide] InRotationEdge` | 0 | 0; 1; 2; 3 |
+| glide: Opening angle | `kwinrc [Effect-glide] InRotationAngle` | 3 | -90 to 90 |
+| glide: Opening distance | `kwinrc [Effect-glide] InDistance` | 30 | 0 to 400 |
+| glide: Closing: rotate around | `kwinrc [Effect-glide] OutRotationEdge` | 2 | 0; 1; 2; 3 |
+| glide: Closing angle | `kwinrc [Effect-glide] OutRotationAngle` | 3 | -90 to 90 |
+| glide: Closing distance | `kwinrc [Effect-glide] OutDistance` | 30 | 0 to 400 |
+| hidecursor: Hide when the pointer hasn't moved for | `kwinrc [Effect-hidecursor] InactivityDuration` | 0 | 0 to 60 |
+| hidecursor: Hide while typing | `kwinrc [Effect-hidecursor] HideOnTyping` | true | true / false |
+| login: Fade to black | `kwinrc [Effect-login] FadeToBlack` | false | true / false |
+| magiclamp: Duration | `kwinrc [Effect-magiclamp] AnimationDuration` | 0 | 0 to 1000 |
+| mouseclick: Left button color | `kwinrc [Effect-mouseclick] Color1` | 255,0,0 | 255,0,0; 255,128,0; 255,255,0; 0,255,0; 0,255,255; 0,0,255; 255,0,255; 255,255,255; 0,0,0 |
+| mouseclick: Middle button color | `kwinrc [Effect-mouseclick] Color2` | 0,255,0 | 255,0,0; 255,128,0; 255,255,0; 0,255,0; 0,255,255; 0,0,255; 255,0,255; 255,255,255; 0,0,0 |
+| mouseclick: Right button color | `kwinrc [Effect-mouseclick] Color3` | 0,0,255 | 255,0,0; 255,128,0; 255,255,0; 0,255,0; 0,255,255; 0,0,255; 255,0,255; 255,255,255; 0,0,0 |
+| mouseclick: Line width | `kwinrc [Effect-mouseclick] LineWidth` | 1 | 1 to 10 |
+| mouseclick: Ring duration | `kwinrc [Effect-mouseclick] RingLife` | 300 | 100 to 5000 |
+| mouseclick: Ring size | `kwinrc [Effect-mouseclick] RingSize` | 20 | 1 to 100 |
+| mouseclick: Number of rings | `kwinrc [Effect-mouseclick] RingCount` | 2 | 1 to 10 |
+| mouseclick: Show text | `kwinrc [Effect-mouseclick] ShowText` | true | true / false |
+| mousemark: Color | `kwinrc [Effect-mousemark] Color` | 255,0,0 | 255,0,0; 255,128,0; 255,255,0; 0,255,0; 0,255,255; 0,0,255; 255,0,255; 255,255,255; 0,0,0 |
+| mousemark: Line width | `kwinrc [Effect-mousemark] LineWidth` | 3 | 1 to 10 |
+| mousemark: Draw with Shift | `kwinrc [Effect-mousemark] Freedrawshift` | true | true / false |
+| mousemark: Draw with Meta | `kwinrc [Effect-mousemark] Freedrawmeta` | true | true / false |
+| mousemark: Draw with Ctrl | `kwinrc [Effect-mousemark] Freedrawcontrol` | false | true / false |
+| mousemark: Draw with Alt | `kwinrc [Effect-mousemark] Freedrawalt` | false | true / false |
+| mousemark: Arrow with Shift | `kwinrc [Effect-mousemark] Arrowdrawshift` | true | true / false |
+| mousemark: Arrow with Meta | `kwinrc [Effect-mousemark] Arrowdrawmeta` | true | true / false |
+| mousemark: Arrow with Ctrl | `kwinrc [Effect-mousemark] Arrowdrawcontrol` | true | true / false |
+| mousemark: Arrow with Alt | `kwinrc [Effect-mousemark] Arrowdrawalt` | false | true / false |
+| overview: Leave out minimized windows | `kwinrc [Effect-overview] IgnoreMinimized` | false | true / false |
+| overview: Include windows in search results | `kwinrc [Effect-overview] FilterWindows` | true | true / false |
+| overview: Organize windows in the desktop grid | `kwinrc [Effect-overview] OrganizedGrid` | true | true / false |
+| windowview: Leave out minimized windows | `kwinrc [Effect-windowview] IgnoreMinimized` | false | true / false |
+| scale: Duration | `kwinrc [Effect-scale] Duration` | 0 | 0 to 1000 |
+| scale: Opening size | `kwinrc [Effect-scale] InScale` | 0.8 | 0 to 2 |
+| scale: Closing size | `kwinrc [Effect-scale] OutScale` | 0.8 | 0 to 2 |
+| slide: Horizontal gap between desktops | `kwinrc [Effect-slide] HorizontalGap` | 45 | 0 to 200 |
+| slide: Vertical gap between desktops | `kwinrc [Effect-slide] VerticalGap` | 20 | 0 to 200 |
+| slide: Slide the background too | `kwinrc [Effect-slide] SlideBackground` | true | true / false |
+| thumbnailaside: Maximum width | `kwinrc [Effect-thumbnailaside] MaxWidth` | 200 | 50 to 500 |
+| thumbnailaside: Spacing | `kwinrc [Effect-thumbnailaside] Spacing` | 10 | 0 to 100 |
+| thumbnailaside: Opacity | `kwinrc [Effect-thumbnailaside] Opacity` | 50 | 0 to 100 |
+| trackmouse: Use Meta | `kwinrc [Effect-trackmouse] Meta` | true | true / false |
+| trackmouse: Use Ctrl | `kwinrc [Effect-trackmouse] Control` | true | true / false |
+| trackmouse: Use Alt | `kwinrc [Effect-trackmouse] Alt` | false | true / false |
+| trackmouse: Use Shift | `kwinrc [Effect-trackmouse] Shift` | false | true / false |
+| translucency: Windows being moved | `kwinrc [Effect-translucency] MoveResize` | 80 | 10 to 100 |
+| translucency: Inactive windows | `kwinrc [Effect-translucency] Inactive` | 100 | 10 to 100 |
+| translucency: Dialogs | `kwinrc [Effect-translucency] Dialogs` | 100 | 10 to 100 |
+| translucency: Combo box lists | `kwinrc [Effect-translucency] ComboboxPopups` | 100 | 10 to 100 |
+| translucency: Menus | `kwinrc [Effect-translucency] Menus` | 100 | 10 to 100 |
+| translucency: Set each kind of menu separately | `kwinrc [Effect-translucency] IndividualMenuConfig` | false | true / false |
+| translucency: Drop-down menus | `kwinrc [Effect-translucency] DropdownMenus` | 100 | 10 to 100 |
+| translucency: Pop-up menus | `kwinrc [Effect-translucency] PopupMenus` | 100 | 10 to 100 |
+| translucency: Torn-off menus | `kwinrc [Effect-translucency] TornOffMenus` | 100 | 10 to 100 |
+| translucency: Leave out full-screen windows | `kwinrc [Effect-translucency] ExcludeFullScreen` | false | true / false |
+| wobblywindows: Wobbliness | `kwinrc [Effect-wobblywindows] WobblynessLevel` | 0 | 0 to 4 |
+| wobblywindows: Wobble when moving | `kwinrc [Effect-wobblywindows] MoveWobble` | true | true / false |
+| wobblywindows: Wobble when resizing | `kwinrc [Effect-wobblywindows] ResizeWobble` | true | true / false |
+| wobblywindows: Advanced | `kwinrc [Effect-wobblywindows] AdvancedMode` | false | true / false |
+| wobblywindows: Stiffness | `kwinrc [Effect-wobblywindows] Stiffness` | 15 | 1 to 50 |
+| wobblywindows: Drag | `kwinrc [Effect-wobblywindows] Drag` | 80 | 50 to 100 |
+| wobblywindows: Move factor | `kwinrc [Effect-wobblywindows] MoveFactor` | 10 | 1 to 25 |
+| fallapart: Block size | `kwinrc [Effect-fallapart] BlockSize` | 40 | 10 to 200 |
+| sheet: Duration | `kwinrc [Effect-sheet] AnimationTime` | 0 | 0 to 1000 |
+| slidingpopups: Opening duration | `kwinrc [Effect-slidingpopups] SlideInTime` | 0 | 0 to 1000 |
+| slidingpopups: Closing duration | `kwinrc [Effect-slidingpopups] SlideOutTime` | 0 | 0 to 1000 |
+| shakecursor: Pointer size | `kwinrc [Effect-shakecursor] Magnification` | 3 | 2 to 10 |
+
+### 12.3 Left out on purpose
+
+- Mobile-only modules, KGamma and `kxkbrc LayoutLoopCount` (KWin on Wayland ignores them).
+- SIM PIN management, and adding or removing online accounts (still opens the KDE window, ACC.EML.1).
+
+---
+
 ## Summary
 
 Updated after Phase 1: rows the section agents verified from source or real output were re-tagged.
@@ -720,6 +1016,8 @@ first clause counts as UNVERIFIED). Rows marked (extra) are Plasma features with
 | 10. Privacy & security | 21 | 0 | 10 | 3 | 5 | 0 | 3 |
 | 11. System updates (Windows Update) | 14 | 0 | 3 | 3 | 1 | 1 | 6 |
 | **Total** | **427** | **38** | **187** | **33** | **37** | **23** | **109** |
+
+Section 12 (Plasma settings) is not in this table: 15 features with their own code and 184 settings from specs.
 
 **Hand-offs that remain by design** (no verified non-KCM way): Online accounts (ACC.EML.1), printer properties
 dialog (BT.PRN.3c, `configure-printer`). Everything else is either native, partial-native, or hidden/disabled as N/A.

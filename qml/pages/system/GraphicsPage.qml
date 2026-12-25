@@ -44,4 +44,13 @@ SettingsPage {
         title: "Choose which graphics card each app uses"
         description: "Not available yet"
     }
+
+    SectionHeader { text: "Troubleshooting" }
+    SettingsCard {
+        icon: "fl:developer_board_20_regular"
+        title: "App rendering"
+        description: "Rendering engine of Plasma and KDE apps"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "renderer" })
+    }
 }

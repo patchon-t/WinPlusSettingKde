@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import WinSettings
 import "../.."
+import "../../data/plasma_specs.js" as Specs
 
 SettingsPage {
     id: page
@@ -22,6 +23,13 @@ SettingsPage {
         FluentToggle { checked: false }
     }
 
+    SettingsCard {
+        icon: "fl:speaker_2_20_regular"
+        title: "System bell"
+        description: "Play a sound when an app rings the bell"
+        A11yCfgToggle { group: "Bell"; key: "SystemBell"; fallback: true }
+    }
+
     ExpanderCard {
         icon: "fl:alert_20_regular"
         title: "Flash my screen during audio notifications"
@@ -34,6 +42,15 @@ SettingsPage {
             title: "Invert screen colors when flashing"
             description: "Instead of flashing a color"
             A11yCfgToggle { group: "Bell"; key: "VisibleBellInvert" }
+        }
+        ExpanderRow {
+            title: "Flash color"
+            FluentCombo {
+                readonly property var values: Specs.RGB
+                model: Specs.RGB_L
+                currentIndex: { Backend.a11yCfgRev; return values.indexOf(Backend.a11yCfg("kaccessrc", "Bell", "VisibleBellColor", "255,0,0")) }
+                onActivated: (i) => Backend.a11yKaccessSet("Bell", "VisibleBellColor", values[i], "")
+            }
         }
         ExpanderRow {
             title: "Flash duration"

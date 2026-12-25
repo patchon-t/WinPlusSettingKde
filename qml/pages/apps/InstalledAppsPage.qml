@@ -7,8 +7,13 @@ import "../.."
 // Apps > Installed apps  (APP.INS.1 / APP.INS.2 / APP.INS.4)
 Item {
     id: page
-    property bool headerVisible: true      // Main.qml hides it at once when the page leaves
-    StackView.onActivating: headerVisible = true
+    property var crumbs: ["Apps", "Installed apps"]
+    property bool headerVisible: true      // PageHost hides it at once when the page leaves
+    function playEntrance(motion, delay) {
+        headerVisible = true
+        entrance.play(motion, delay)
+    }
+    PageEntrance { id: entrance; content: list; shift: listShift }
     readonly property int sidePadding: 28
     readonly property int maxContentWidth: 1000
     property string toastText: ""
@@ -37,7 +42,8 @@ Item {
     PageHeader {
         id: pageHeader
         visible: page.headerVisible
-        crumbs: ["Apps", "Installed apps"]
+        crumbs: page.crumbs
+        available: page.width - page.sidePadding * 2
         x: page.sidePadding
         y: 4
     }
@@ -66,6 +72,7 @@ Item {
 
     ListView {
         id: list
+        transform: Translate { id: listShift }
         anchors.top: pageHeader.bottom
         anchors.topMargin: 20
         anchors.left: parent.left

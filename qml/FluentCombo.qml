@@ -52,8 +52,10 @@ ComboBox {
     }
 
     indicator: Glyph {
+        property real dip: cb.pressed ? 2 : 0      // WinUI's animated chevron moves down while pressed
+        Behavior on dip { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate } }
         x: cb.width - width - 12
-        y: (cb.height - height) / 2
+        y: (cb.height - height) / 2 + dip
         width: 12
         height: 12
         lines: Theme.gChevronDown

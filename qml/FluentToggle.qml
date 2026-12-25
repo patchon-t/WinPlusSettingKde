@@ -46,8 +46,8 @@ Item {
                          : (parent.height - height) / 2
             color: t.checked ? Theme.textOnAccent : Theme.textSecondary
             Behavior on x { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.standard } }
-            Behavior on width { NumberAnimation { duration: 120 } }
-            Behavior on height { NumberAnimation { duration: 120 } }
+            Behavior on width { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate } }
+            Behavior on height { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate } }
         }
     }
 

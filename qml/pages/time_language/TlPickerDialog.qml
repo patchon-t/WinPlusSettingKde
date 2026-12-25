@@ -26,7 +26,10 @@ Popup {
     width: 440
     padding: 0
     onOpened: { search.text = ""; selected = -1; search.forceActiveFocus() }
-    Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.3) }
+    Overlay.modal: Rectangle {      // smoke layer, fades with the dialog
+        color: Qt.rgba(0, 0, 0, 0.3)
+        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+    }
     background: FlyoutBackground {}
     enter: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast

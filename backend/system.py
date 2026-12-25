@@ -189,7 +189,7 @@ class SystemMixin:
         args += ["--key", key]
         if kind:
             args += ["--type", kind]
-        args += ["--notify", value]
+        args += ["--notify", "--", value]        # "--": values such as -1 are not options
 
         def done(ok, _out):
             if self._sys_over.get(k) == value:
@@ -1593,8 +1593,35 @@ class SystemMixin:
                          "/org/freedesktop/impl/portal/PermissionStore",
                          "org.freedesktop.impl.portal.PermissionStore", "SetPermission", "sbssas",
                          "kde-authorized", "true", "remote-desktop", "org.kde.krdpserver", "1", "yes"])
-        self._async(["systemctl", "--user", "enable" if on else "disable", "--now", self.KRDP_UNIT],
-                    lambda *_: self.sysRefreshRdp(), 30000)
+        def start(*_):
+            self._async(["systemctl", "--user", "enable" if on else "disable", "--now", self.KRDP_UNIT],
+                        lambda *_: self.sysRefreshRdp(), 30000)
+        auto = self.sysCfg("krdpserverrc", "General", "AutogenerateCertificates", "true") == "true"
+        have = self.sysCfg("krdpserverrc", "General", "Certificate") or self.sysCfg("krdpserverrc", "General", "CertificateKey")
+        if on and auto and not have:
+            self._sys_rdp_make_cert(start)
+        else:
+            start()
+
+    def _sys_rdp_make_cert(self, then):
+        """The server can't start without a certificate: create one like the KCM (kcmkrdpserver.cpp)."""
+        folder = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "krdpserver"
+        crt, key = folder / "krdp.crt", folder / "krdp.key"
+
+        def made(ok, _out):
+            if ok and crt.exists() and key.exists():
+                self._plm_write([("krdpserverrc", "General", "Certificate", str(crt)),
+                                 ("krdpserverrc", "General", "CertificateKey", str(key))], then)
+            else:
+                self.plmResult.emit(False, "Couldn't create a security certificate. Is openssl installed?")
+                then()
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            made(False, "")
+            return
+        self._async(["openssl", "req", "-nodes", "-new", "-x509", "-keyout", str(key), "-out", str(crt),
+                     "-days", "825", "-batch"], made, 30000)
 
     @Slot(result=str)
     def sysRdpAddress(self) -> str:

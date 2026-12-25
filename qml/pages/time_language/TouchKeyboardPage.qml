@@ -20,4 +20,11 @@ SettingsPage {
             onToggled: (c) => Backend.setTouchKeyboardActive(c)
         }
     }
+    SettingsCard {
+        icon: "fl:options_20_regular"
+        title: "Touch keyboard behavior"
+        description: "Sounds, vibration, accents, size"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "touchKeyboard" })
+    }
 }

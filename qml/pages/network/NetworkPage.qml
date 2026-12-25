@@ -132,6 +132,14 @@ SettingsPage {
     }
 
     SettingsCard {
+        icon: "fl:cellular_data_1_20_regular"
+        title: "Cellular"
+        description: "Mobile data, APN, roaming"
+        clickable: true
+        onClicked: Router.open("pages/network/CellularPage.qml", {})
+    }
+
+    SettingsCard {
         icon: "fl:airplane_20_regular"
         title: "Airplane mode"
         description: "Stop all wireless communication"
@@ -157,5 +165,13 @@ SettingsPage {
         description: "View all network adapters, network reset"
         clickable: true
         onClicked: Router.open(page.base + "AdvancedNetworkPage.qml", {})
+    }
+
+    SettingsCard {
+        icon: "fl:arrow_swap_20_regular"
+        title: "Connection preferences"
+        description: "File transfers in KDE apps"
+        clickable: true
+        onClicked: Router.open("CfgPage.qml", { spec: "connection" })
     }
 }

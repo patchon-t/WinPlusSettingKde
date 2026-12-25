@@ -6,6 +6,7 @@ Rectangle {
     property var lines: []
     property bool isClose: false
     property real glyphSize: 10
+    property real pressNudge: 0        // WinUI's back arrow slides left while pressed
     signal clicked()
 
     implicitWidth: 46
@@ -17,6 +18,9 @@ Rectangle {
 
     Glyph {
         anchors.centerIn: parent
+        anchors.horizontalCenterOffset: ma.pressed ? b.pressNudge : 0
+        Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: Theme.durFast
+            easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate } }
         width: b.glyphSize
         height: b.glyphSize
         lines: b.lines
