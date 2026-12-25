@@ -22,6 +22,7 @@ Item {
     PageHeader {
         id: pageHeader
         crumbs: page.crumbs
+        available: page.width - page.sidePadding * 2
         visible: page.headerVisible
         x: page.sidePadding
         y: 4

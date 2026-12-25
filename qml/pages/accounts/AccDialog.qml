@@ -21,7 +21,10 @@ Popup {
     width: 440
     padding: 0
     onOpened: dlg.shown()
-    Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.3) }
+    Overlay.modal: Rectangle {      // smoke layer, fades with the dialog
+        color: Qt.rgba(0, 0, 0, 0.3)
+        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+    }
     background: FlyoutBackground {}
     enter: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast

@@ -35,6 +35,7 @@ Item {
             implicitHeight: 36
             radius: Theme.radius
             glyphSize: 14
+            pressNudge: -2
             lines: Theme.gBack
             enabled: bar.canGoBack
             onClicked: bar.backClicked()

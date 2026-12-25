@@ -78,7 +78,10 @@ ColumnLayout {
                 color: chevMa.containsMouse ? Theme.subtleHover : "transparent"
                 Behavior on color { ColorAnimation { duration: Theme.durFaster } }
                 Glyph {
+                    property real dip: hma.pressed || chevMa.pressed ? (ex.expanded ? -2 : 2) : 0
+                    Behavior on dip { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.decelerate } }
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: dip
                     width: 12
                     height: 12
                     lines: Theme.gChevronDown
