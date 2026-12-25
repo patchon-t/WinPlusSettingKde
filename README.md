@@ -30,16 +30,16 @@ It installs to `~/.local/share/WinPlusSettingKde` (no root).
 | Section | Native pages |
 |---|---|
 | **Home** | wallpaper picker, light/dark mode, Bluetooth toggle, rename PC, disk usage, OS info, network status |
-| **System** | Display (night light, HDR, advanced display, graphics, custom scaling), Sound (devices, volume mixer), Notifications, Focus, Power & battery, Storage (temporary files, disks, save locations), Nearby sharing, Multitasking, For developers, Remote Desktop, Clipboard, About |
-| **Bluetooth & devices** | Devices (including pairing a new one), Printers & scanners, Mobile devices, Cameras, Mouse, Touchpad, Pen, AutoPlay, USB |
-| **Network & internet** | Wi-Fi (known networks, properties), Ethernet, VPN, Mobile hotspot, Airplane mode, Proxy, Advanced network settings |
-| **Personalization** | Background, Colors, Themes (Plasma style, window decorations, icons, cursors, splash screen, application style), Dynamic Lighting, Lock screen, Text input, Start, Taskbar, Fonts |
+| **System** | Display (night light, HDR, advanced display, graphics, custom scaling), Sound (devices, volume mixer), Notifications, Focus, Power & battery, Storage (temporary files, disks, save locations), Nearby sharing, Multitasking (window behavior, title bar actions, task switcher, screen edges, window rules, window scripts, activities), For developers, Remote Desktop, Clipboard, About |
+| **Bluetooth & devices** | Devices (including pairing a new one), Printers & scanners, Mobile devices, Cameras, Mouse, Touchpad, Pen, AutoPlay (device actions), Touchscreen, USB |
+| **Network & internet** | Wi-Fi (known networks, properties), Ethernet, VPN, Cellular, Mobile hotspot, Airplane mode, Proxy, Advanced network settings |
+| **Personalization** | Background, Colors, Desktop effects, Themes (Plasma style, window decorations, icons, cursors, splash screen, application style), Dynamic Lighting, Lock screen, Text input, Start, Taskbar, Fonts |
 | **Apps** | Installed apps, Default apps, Startup |
-| **Accounts** | Your info, Email & accounts, Sign-in options, Other users, Plasma Wallet |
-| **Time & language** | Date & time, Language & region, Typing, Touch keyboard |
-| **Gaming** | Game Bar, Captures, Game Mode |
+| **Accounts** | Your info, Email & accounts, Sign-in options, Login screen, Sign out & restore, Other users, Plasma Wallet |
+| **Time & language** | Date & time, Language & region, Typing, Keyboard shortcuts, Touch keyboard |
+| **Gaming** | Game Bar, Captures, Game Mode, Game controllers |
 | **Accessibility** | Text size, Visual effects, Mouse pointer and touch, Magnifier, Color filters, Contrast themes, Narrator, Audio, Keyboard, Mouse |
-| **Privacy & security** | Windows Security, Firewall, Device encryption, Diagnostics & feedback, Activity history, Search permissions, Searching Windows, app permissions |
+| **Privacy & security** | Windows Security, Firewall, Device encryption, Diagnostics & feedback, Activity history, Search permissions, Searching Windows, Plasma search, Legacy X11 apps, app permissions |
 | **System updates** | check and install, Update history, Advanced options |
 
 Only **Accounts → Email & accounts → Add an account** still opens a KDE window (KDE's Online Accounts).
