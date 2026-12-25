@@ -19,7 +19,7 @@ SettingsPage {
     Component.onCompleted: { Backend.refreshNetConnections(); Backend.refreshNetDevices() }
 
     SettingsCard {
-        icon: "fl:shield_lock_20_regular"
+        icon: "fl:lock_shield_20_regular"
         title: "Authentication settings"
         description: "802.1X authentication isn't available yet"
         enabled: false

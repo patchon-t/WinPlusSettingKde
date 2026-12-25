@@ -34,8 +34,8 @@ var settings = [
     { title: "Narrator", kw: "screen reader orca blind", icon: "fl:person_voice_20_regular", page: P + "NarratorPage.qml" },
     { title: "Flash my screen during audio notifications", kw: "visual bell flash sound", icon: "fl:speaker_2_20_regular", page: P + "AudioPage.qml" },
     { title: "Mono audio", kw: "mono stereo left right", icon: "fl:speaker_2_20_regular", page: P + "AudioPage.qml" },
-    { title: "Sticky keys", kw: "modifier shift ctrl alt latch", icon: "fl:keyboard_20_regular", page: P + "StickyKeysPage.qml" },
-    { title: "Filter keys", kw: "slow keys bounce keys repeat", icon: "fl:keyboard_20_regular", page: P + "FilterKeysPage.qml" },
+    { title: "Sticky keys", kw: "modifier shift ctrl alt latch", icon: "fl:keyboard_20_regular", page: P + "KeyboardPage.qml" },
+    { title: "Filter keys", kw: "slow keys bounce keys repeat", icon: "fl:keyboard_20_regular", page: P + "KeyboardPage.qml" },
     { title: "Toggle keys", kw: "caps lock num lock sound beep", icon: "fl:keyboard_123_20_regular", page: P + "KeyboardPage.qml" },
     { title: "On-screen keyboard", kw: "virtual keyboard touch", icon: "fl:keyboard_dock_20_regular", page: P + "KeyboardPage.qml" },
     { title: "Mouse keys", kw: "numpad move pointer keyboard", icon: "fl:cursor_hover_20_regular", page: P + "MousePage.qml" }
