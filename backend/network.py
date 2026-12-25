@@ -206,7 +206,8 @@ class NetworkMixin:
             self.airplaneChanged.emit()
 
     # ---------------------------------------------------- shared helpers
-    def _net_run(self, args, ok_msg: str = "", fail_msg: str = "", timeout_ms: int = 30000, after=None):
+    def _net_run(self, args, ok_msg: str = "", fail_msg: str = "", timeout_ms: int = 30000, after=None,
+                 stdin: str | None = None):
         """Run an nmcli command asynchronously, toast the result, then call after()."""
         self._net_busy = True
         self.netChanged.emit()
@@ -220,7 +221,7 @@ class NetworkMixin:
                 after(ok, out)
             self._poll_network()
 
-        self._async(args, done, timeout_ms)
+        self._async(args, done, timeout_ms, stdin)
 
     # ---------------------------------------------------- Wi-Fi
     @staticmethod
@@ -286,9 +287,7 @@ class NetworkMixin:
             args = ["nmcli", "connection", "up", "id", ssid]
         else:
             args = ["nmcli", "device", "wifi", "connect", ssid]
-            if password:
-                args += ["password", password]
-        self._wifi_connect_run(args, ssid)
+        self._wifi_connect_run(args, ssid, password)
 
     @Slot(str, str)
     def wifiConnectHidden(self, ssid: str, password: str):
@@ -298,11 +297,17 @@ class NetworkMixin:
             self.wifiResult.emit(False, "Enter the network name.")
             return
         args = ["nmcli", "device", "wifi", "connect", ssid, "hidden", "yes"]
-        if password:
-            args += ["password", password]
-        self._wifi_connect_run(args, ssid)
+        self._wifi_connect_run(args, ssid, password)
 
-    def _wifi_connect_run(self, args, ssid: str):
+    def _wifi_connect_run(self, args, ssid: str, password: str):
+        stdin = None
+        if password:
+            if not password.isprintable():
+                self.wifiResult.emit(False, "The password contains characters that can't be used.")
+                return
+            # --ask: nmcli reads the password from stdin, so it isn't in the process list
+            args = [args[0], "--ask", *args[1:]]
+            stdin = password + "\n"
         self._wifi_busy = True
         self.wifiChanged.emit()
 
@@ -314,7 +319,7 @@ class NetworkMixin:
             self.refreshWifi()
             self._poll_network()
 
-        self._async(args, done, 45000)
+        self._async(args, done, 45000, stdin)
 
     @Slot()
     def wifiDisconnect(self):
@@ -674,6 +679,8 @@ class NetworkMixin:
             return "The network name can be at most 32 characters."
         if not 8 <= len(pwd) <= 63:
             return "The network password must be 8 to 63 characters."
+        if not pwd.isprintable():
+            return "The network password contains characters that can't be used."
         return ""
 
     def _net_hotspot_start(self):
@@ -683,16 +690,42 @@ class NetworkMixin:
             self._net_hotspot_on = False
             self.hotspotChanged.emit()
             return
-        args = ["nmcli", "device", "wifi", "hotspot", "ifname", iface, "con-name", _NET_HOTSPOT_CON,
-                "ssid", self._net_hotspot_name, "password", self._net_hotspot_pwd]
-        if self._net_hotspot_band in (1, 2):
-            args += ["band", "a" if self._net_hotspot_band == 1 else "bg"]
+        # Same profile as `nmcli device wifi hotspot`, which only takes the password as an argument
+        # (visible in the process list). psk-flags 2 = not saved, so NM asks for it on every start
+        # and a changed password always applies.
+        sec = "802-11-wireless-security."
+        props = ["connection.interface-name", iface, "connection.autoconnect", "no",
+                 "802-11-wireless.ssid", self._net_hotspot_name, "802-11-wireless.mode", "ap",
+                 "802-11-wireless.band", {1: "a", 2: "bg"}.get(self._net_hotspot_band, ""),
+                 sec + "key-mgmt", "wpa-psk", sec + "proto", "rsn", sec + "pairwise", "ccmp",
+                 sec + "group", "ccmp", sec + "psk-flags", "2",
+                 "ipv4.method", "shared", "ipv6.method", "ignore"]
+        # passwd-file strips plain spaces at the ends and unescapes backslashes (octal \040 = space)
+        pwd = self._net_hotspot_pwd.replace("\\", "\\\\").replace(" ", "\\040")
 
         def after(ok, _out):
             self._net_hotspot_on = ok
             self.hotspotChanged.emit()
 
-        self._net_run(args, "Mobile hotspot is on.", "Couldn't turn on the mobile hotspot.", 45000, after)
+        def up(ok, ref):
+            if not ok:
+                self.netResult.emit(False, "Couldn't turn on the mobile hotspot.")
+                after(False, "")
+                return
+            self._net_run(["nmcli", "connection", "up", *ref, "passwd-file", "/dev/stdin"],
+                          "Mobile hotspot is on.", "Couldn't turn on the mobile hotspot.", 45000, after,
+                          f"{sec}psk:{pwd}\n")
+
+        def found(_ok, out):
+            uuid = out.split()[:1]      # by uuid: several profiles can share the name
+            if uuid:
+                ref = ["uuid", *uuid]
+                self._async(["nmcli", "connection", "modify", *ref, *props], lambda ok, _o: up(ok, ref))
+            else:
+                self._async(["nmcli", "connection", "add", "type", "wifi", "con-name", _NET_HOTSPOT_CON, *props],
+                            lambda ok, _o: up(ok, ["id", _NET_HOTSPOT_CON]))
+
+        self._async(["nmcli", "-g", "connection.uuid", "connection", "show", "id", _NET_HOTSPOT_CON], found)
 
     @Slot(bool)
     def setHotspot(self, on: bool):

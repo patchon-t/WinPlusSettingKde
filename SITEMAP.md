@@ -365,7 +365,7 @@ Writes to system connections may prompt polkit (⚠root) → always `_async`.
 | NET.1a | Data usage (per adapter, per app) | — | N/A — disabled |
 | **Wi-Fi** ||||
 | NET.WIFI.1 | Wi-Fi toggle | `nmcli radio wifi on/off` | APP |
-| NET.WIFI.2 | Show available networks (connect / disconnect / password) | `nmcli device wifi list/connect`, `device disconnect` | APP |
+| NET.WIFI.2 | Show available networks (connect / disconnect / password) | `nmcli device wifi list/connect`, `device disconnect`; password: `nmcli --ask device wifi connect <ssid>` reads it from stdin (not visible in the process list) | APP · SRC `nmcli/devices.c` |
 | NET.WIFI.3 | Hardware properties (SSID, protocol, security, band, channel, IPv4/6, DNS, MAC, manufacturer, driver) | `nmcli -t device show <if>` + `nmcli -t -f all device wifi list ifname <if>` | CLI (field names UNVERIFIED) |
 | NET.WIFI.4 | Manage known networks (›) list + Forget | `nmcli -t -f NAME,TYPE connection show` (APP), `connection delete id` (APP) | APP |
 | NET.WIFI.4a | › network page: Connect automatically when in range | `nmcli connection modify <id> connection.autoconnect yes/no` | CLI · SRC |
@@ -385,7 +385,7 @@ Writes to system connections may prompt polkit (⚠root) → always `_async`.
 | NET.VPN.2 | Add VPN | import a file: `nmcli connection import type openvpn|wireguard file <f>` | CLI (`import`; openvpn needs the NM plugin installed) |
 | NET.VPN.3 | Advanced: Allow VPN over metered networks / while roaming | — | N/A — hide |
 | **Mobile hotspot** ||||
-| NET.HOT.1 | Mobile hotspot (toggle) | `nmcli device wifi hotspot [ifname IF] [con-name N] [ssid S] [password P]`; off: `nmcli connection down <con-name>` | CLI |
+| NET.HOT.1 | Mobile hotspot (toggle) | same profile as `nmcli device wifi hotspot`, built with `nmcli connection add/modify` + `802-11-wireless-security.psk-flags 2`, then `nmcli connection up uuid <U> passwd-file /dev/stdin` (line `802-11-wireless-security.psk:<password>`); off: `nmcli connection down <con-name>` | CLI · SRC `nmcli/devices.c` |
 | NET.HOT.2 | Share my internet connection from / Share over Wi-Fi or Bluetooth | — (NM shares the default route over Wi-Fi only) | N/A — hide |
 | NET.HOT.3 | Properties: Edit name, password, band | `802-11-wireless.ssid`, `802-11-wireless-security.psk`, `802-11-wireless.band a|bg` on the hotspot connection | CLI · SRC |
 | NET.HOT.4 | Power saving | — | N/A — hide |

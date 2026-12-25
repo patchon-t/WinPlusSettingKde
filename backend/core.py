@@ -32,8 +32,9 @@ class CoreMixin:
         self._poll_tick()
 
     # ---------------------------------------------------- async process helper
-    def _async(self, args, callback=None, timeout_ms: int = 8000):
-        """Run args without blocking the GUI. callback(ok: bool, stdout: str)."""
+    def _async(self, args, callback=None, timeout_ms: int = 8000, stdin: str | None = None):
+        """Run args without blocking the GUI. callback(ok: bool, stdout: str).
+        Pass secrets as stdin, never in args: args are visible in the process list."""
         if not has(args[0]):
             if callback:
                 callback(False, "")
@@ -74,6 +75,9 @@ class CoreMixin:
         p.finished.connect(finished)
         p.errorOccurred.connect(failed)
         p.start(args[0], [str(a) for a in args[1:]])
+        if stdin is not None:
+            p.write(stdin.encode())
+            p.closeWriteChannel()
         QTimer.singleShot(timeout_ms, kill)
 
     # ---------------------------------------------------- debounced commands
